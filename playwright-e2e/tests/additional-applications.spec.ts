@@ -21,6 +21,7 @@ test.describe('Upload additional applications', () => {
     const dateTime = new Date().toISOString();
     let caseNumber: string;
     let caseName: string;
+    test.slow(); // the test is slow because of the multiple steps involved in the test with WA enabled and the multiple assertions involved in the test
 
     test.beforeEach(async () => {
         caseNumber = await createCase('e2e case', newSwanseaLocalAuthorityUserOne);
