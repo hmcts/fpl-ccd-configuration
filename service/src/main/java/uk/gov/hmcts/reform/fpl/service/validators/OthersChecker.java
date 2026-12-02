@@ -6,6 +6,7 @@ import uk.gov.hmcts.reform.fpl.model.CaseData;
 import java.util.List;
 
 import static java.util.Collections.emptyList;
+import static org.apache.commons.lang3.ObjectUtils.isNotEmpty;
 
 @Component
 public class OthersChecker implements EventChecker {
@@ -17,6 +18,6 @@ public class OthersChecker implements EventChecker {
 
     @Override
     public boolean isCompleted(CaseData caseData) {
-        return false;
+        return isNotEmpty(caseData.getOthersV2());
     }
 }

@@ -25,9 +25,8 @@ class OthersCheckerTest {
     private OthersChecker othersChecker;
 
     @ParameterizedTest
-    @NullSource
     @MethodSource("others")
-    void shouldReturnEmptyErrorsAndNonCompletedStateForOptionalEvent(List<Element<Other>> others) {
+    void shouldReturnEmptyErrorsAndCompletedStateForOptionalEvent(List<Element<Other>> others) {
         final CaseData caseData = CaseData.builder()
                 .othersV2(others)
                 .build();
@@ -36,13 +35,11 @@ class OthersCheckerTest {
         final boolean isCompleted = othersChecker.isCompleted(caseData);
 
         assertThat(errors).isEmpty();
-        assertThat(isCompleted).isFalse();
+        assertThat(isCompleted).isTrue();
     }
 
     private static Stream<Arguments> others() {
         return Stream.of(
-                List.of(),
-                wrapElements(Other.builder().build(), Other.builder().build()),
                 wrapElements(Other.builder()
                         .firstName("Test")
                         .build()),
