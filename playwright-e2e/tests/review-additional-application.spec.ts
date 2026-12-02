@@ -11,7 +11,7 @@ import {testConfig} from "../settings/test-config";
 import config from "../settings/test-docs/config";
 
 
-test.describe('Review Additional Application', () => {
+test.describe('Review Additional Application @C2', () => {
     const dateTime = new Date().toISOString();
     let caseNumber: string;
     test.slow(); // the test is slow because of the multiple steps involved in the test with WA enabled and the multiple assertions involved in the test

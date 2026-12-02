@@ -276,23 +276,25 @@ test.describe('Manage Documents', () => {
 
         // If WA is enabled
         if (testConfig.waEnabled) {
-            console.log('WA testing');
-            await manageDocuments.clickSignOut();
-            await signInPage.visit();
-            await signInPage.login(HighCourtAdminUser.email, HighCourtAdminUser.password);
+            test.step.skip('Check High Court Review Correspondence WA Task', async () => {
+                console.log('WA testing');
+                await manageDocuments.clickSignOut();
+                await signInPage.visit();
+                await signInPage.login(HighCourtAdminUser.email, HighCourtAdminUser.password);
 
-            await signInPage.navigateToCaseDetails(caseNumber);
+                await signInPage.navigateToCaseDetails(caseNumber);
 
-            await manageDocuments.tabNavigation('Tasks');
-            await manageDocuments.waitForTask('Review Correspondence (High Court)');
+                await manageDocuments.tabNavigation('Tasks');
+                await manageDocuments.waitForTask('Review Correspondence (High Court)');
 
-            // Assign and complete the task
-            await page.getByText('Assign to me').click();
-            await page.getByText('Mark as done').click();
-            await page.getByRole('button', { name: "Mark as done" }).click();
+                // Assign and complete the task
+                await page.getByText('Assign to me').click();
+                await page.getByText('Mark as done').click();
+                await page.getByRole('button', {name: "Mark as done"}).click();
 
-            // Should be no more tasks on the page
-            await expect(page.getByText('Review Correspondence (High Court)')).toHaveCount(0);
+                // Should be no more tasks on the page
+                await expect(page.getByText('Review Correspondence (High Court)')).toHaveCount(0);
+            });
         }
     });
 });

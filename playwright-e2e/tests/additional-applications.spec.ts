@@ -17,7 +17,7 @@ import config from "../settings/test-docs/config";
 import {urlConfig} from "../settings/urls";
 import{assertComplexValue} from "../utils/util-helper";
 
-test.describe('Upload additional applications', () => {
+test.describe('Upload additional applications @C2', () => {
     const dateTime = new Date().toISOString();
     let caseNumber: string;
     let caseName: string;
@@ -30,7 +30,7 @@ test.describe('Upload additional applications', () => {
     //mark test as slow to give extra timeout
     // test.slow();
 
-    test('LA uploads a C1 application @test',
+    test('LA uploads a C1 application ',
         async ({page, signInPage, additionalApplications, envDataConfig}) => {
             caseName = 'LA uploads an other application ' + dateTime.slice(0, 10);
             expect(await updateCase(caseName, caseNumber, caseData)).toBeTruthy();
