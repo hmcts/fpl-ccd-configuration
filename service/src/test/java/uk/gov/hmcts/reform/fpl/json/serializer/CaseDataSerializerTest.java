@@ -53,9 +53,11 @@ public class CaseDataSerializerTest {
             .respondentPolicyData(RespondentPolicyData.builder().respondentPolicy0(OrganisationPolicy.builder()
                     .organisation(Organisation.builder().organisationID("ABCDE").organisationName("Test Org").build())
                     .orgPolicyCaseAssignedRole("TEST_ROLE").build()).build())
-            .manageHearingHousekeepEventData(ManageHearingHousekeepEventData.builder().hearingHousekeepOption(NO).build())
+            .manageHearingHousekeepEventData(ManageHearingHousekeepEventData.builder().hearingHousekeepOption(NO)
+                .build())
             .confirmApplicationReviewedEventData(ConfirmApplicationReviewedEventData.builder()
-                .additionalApplicationToBeReviewedList(asDynamicList(List.of(element(AdditionalApplicationsBundle.builder()
+                .additionalApplicationToBeReviewedList(asDynamicList(List.of(element(AdditionalApplicationsBundle
+                    .builder()
                         .uploadedDateTime("1 January 2021, 12:00pm")
                         .author("TESTING1")
                         .c2DocumentBundle(C2DocumentBundle.builder()
@@ -71,13 +73,16 @@ public class CaseDataSerializerTest {
 
         assertThat(json).contains("\"manageDocumentAction\":\"UPLOAD_DOCUMENTS\"");
 
-        assertThat(json).contains("\"submittedForm\":{\"document_filename\":\"app.pdf\",\"document_binary_url\":\"testUrl\"}");
+        assertThat(json).contains("\"submittedForm\":{\"document_filename\":\"app.pdf\""
+            + ",\"document_binary_url\":\"testUrl\"}");
         assertThat(json).contains("\"submittedFormTranslationRequirements\":\"ENGLISH_TO_WELSH\"");
         assertThat(json).contains("\"submittedFormNeedTranslation\":\"YES\"");
 
-        assertThat(json).contains("\"noticeOfChangeAnswers0\":{\"respondentFirstName\":\"Joe\",\"respondentLastName\":\"Bloggs\"}");
+        assertThat(json).contains("\"noticeOfChangeAnswers0\":{\"respondentFirstName\":\"Joe\""
+            + ",\"respondentLastName\":\"Bloggs\"}");
 
-        assertThat(json).contains("\"respondentPolicy0\":{\"Organisation\":{\"OrganisationID\":\"ABCDE\",\"OrganisationName\":\"Test Org\"},\"OrgPolicyCaseAssignedRole\":\"TEST_ROLE\"}");
+        assertThat(json).contains("\"respondentPolicy0\":{\"Organisation\":{\"OrganisationID\":\"ABCDE\""
+            + ",\"OrganisationName\":\"Test Org\"},\"OrgPolicyCaseAssignedRole\":\"TEST_ROLE\"}");
 
         assertThat(json).contains("\"hearingHousekeepOption\":\"NO\"");
 

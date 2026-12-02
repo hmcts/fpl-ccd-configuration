@@ -70,9 +70,11 @@ class CaseDataDeserializerTest {
 
         assertThat(caseData.getManageHearingHousekeepEventData().getHearingHousekeepOption()).isEqualTo(YesNo.NO);
 
-        assertThat(caseData.getConfirmApplicationReviewedEventData().getAdditionalApplicationToBeReviewedList().getListItems())
+        assertThat(caseData.getConfirmApplicationReviewedEventData().getAdditionalApplicationToBeReviewedList()
+            .getListItems())
             .hasSize(1);
-        assertThat(caseData.getConfirmApplicationReviewedEventData().getAdditionalApplicationToBeReviewedList().getListItems()
+        assertThat(caseData.getConfirmApplicationReviewedEventData().getAdditionalApplicationToBeReviewedList()
+            .getListItems()
             .get(0).getLabel()).isEqualTo("C2, 1 January 2021, 12:00pm");
 
         assertThat(caseData.getConfidentialOrders().getOrderCollectionLA()).hasSize(1);
