@@ -23,7 +23,8 @@ test.describe('Upload additional applications @C2', () => {
     let caseName: string;
     test.slow(); // the test is slow because of the multiple steps involved in the test with WA enabled and the multiple assertions involved in the test
 
-    test.beforeEach(async () => {
+    test.beforeEach(async ({}, testInfo) => {
+        test.setTimeout(testInfo.project.timeout);
         caseNumber = await createCase('e2e case', newSwanseaLocalAuthorityUserOne);
         expect(caseNumber).toBeDefined();
     });

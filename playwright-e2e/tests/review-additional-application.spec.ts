@@ -16,7 +16,8 @@ test.describe('Review Additional Application @C2', () => {
     let caseNumber: string;
     test.slow(); // the test is slow because of the multiple steps involved in the test with WA enabled and the multiple assertions involved in the test
 
-    test.beforeEach(async () => {
+    test.beforeEach(async ({}, testInfo) => {
+        test.setTimeout(testInfo.project.timeout);
         caseNumber = await createCase('Court service', privateSolicitorOrgUser);
         expect(caseNumber).toBeDefined();
         expect(await updateCase("caseName", caseNumber, caseWithC2App)).toBeTruthy();
