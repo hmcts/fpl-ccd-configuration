@@ -202,7 +202,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a>Submit application</a></div>
 
-<div class='govuk-tag govuk-tag--grey' height='25px'>Cannot send yet</div>
+<div class='govuk-tag govuk-tag--grey' height='25px'>Cannot start yet</div>
 
 </div>
 

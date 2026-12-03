@@ -161,7 +161,7 @@ public class TaskListRenderer {
         switch (task.getState()) {
             case NOT_AVAILABLE:
                 lines.add(taskListRenderElements.renderDisabledLink(task));
-                lines.add("<div class='govuk-tag govuk-tag--grey' height='25px'>Cannot send yet</div>");
+                lines.add("<div class='govuk-tag govuk-tag--grey' height='25px'>Cannot start yet</div>");
                 break;
             case COMPLETED_FINISHED, COMPLETED:
                 lines.add(taskListRenderElements.renderLink(task));
