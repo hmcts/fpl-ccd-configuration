@@ -165,7 +165,7 @@ public class TaskListRenderer {
                 break;
             case COMPLETED_FINISHED, COMPLETED:
                 lines.add(taskListRenderElements.renderLink(task));
-                lines.add("<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>");
+                lines.add("<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>");
                 break;
             default:
                 lines.add(taskListRenderElements.renderLink(task));

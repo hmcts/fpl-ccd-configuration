@@ -10,7 +10,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/changeCaseName'>Change draft case name</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
@@ -30,7 +30,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/hearingNeeded'>Hearing urgency</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
@@ -46,7 +46,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterGrounds'>Grounds for the application</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
@@ -74,7 +74,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/uploadDocuments'>Upload documents</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
@@ -92,7 +92,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterApplicantDetailsLA'>Applicant's details</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
@@ -102,7 +102,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterChildren'>Child's details</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
@@ -138,7 +138,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/otherProposal'>Allocation proposal</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
@@ -148,7 +148,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/selectCourt'>Select court to issue</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
@@ -196,7 +196,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/languageSelection'>Welsh language requirements</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
