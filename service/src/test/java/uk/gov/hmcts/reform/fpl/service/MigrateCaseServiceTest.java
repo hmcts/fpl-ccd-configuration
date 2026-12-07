@@ -408,6 +408,9 @@ class MigrateCaseServiceTest {
         private final Telephone newPhoneNumber = Telephone.builder()
             .telephoneNumber("09876543210").build();
 
+        private final UUID respondentId = UUID.randomUUID();
+        private final UUID unchangedRespondentId = UUID.randomUUID();
+
         private final Address newAddress = Address.builder()
             .addressLine1("Flat 1001")
             .addressLine2("Pinnacle Apartments")
@@ -463,21 +466,27 @@ class MigrateCaseServiceTest {
             .representativeLastName("Solicitor")
             .build();
 
+        private final CaseData caseData = CaseData.builder()
+            .id(1L)
+            .respondentPolicyData(RespondentPolicyData.builder()
+                .respondentPolicy0(OrganisationPolicy.builder()
+                    .organisation(previousOrganisation)
+                    .orgPolicyCaseAssignedRole(caseRole)
+                    .build())
+                .build())
+            .respondents1(List.of(
+                element(respondentId, respondent),
+                element(unchangedRespondentId, unchangedRespondent)
+                ))
+            .respondentLocalAuthority(respondentLA)
+            .build();
+
         @Test
         void updateRespondentPolicy() {
             when(organisationService.findOrganisation(newOrgId))
                 .thenReturn(Optional.of(uk.gov.hmcts.reform.rd.model.Organisation.builder()
                     .name(newOrgName)
                     .build()));
-            CaseData caseData = CaseData.builder()
-                .id(1L)
-                .respondentPolicyData(RespondentPolicyData.builder()
-                    .respondentPolicy0(OrganisationPolicy.builder()
-                        .organisation(previousOrganisation)
-                        .orgPolicyCaseAssignedRole(caseRole)
-                        .build())
-                    .build())
-                .build();
 
             Map<String, OrganisationPolicy> fields = underTest.updateRespondentPolicy(caseData, newOrgId,
                 null, policyIndex);
@@ -490,16 +499,6 @@ class MigrateCaseServiceTest {
 
         @Test
         void updateRespondents() {
-            UUID respondentId = UUID.randomUUID();
-            UUID unchangedRespondentId = UUID.randomUUID();
-
-            CaseData caseData = CaseData.builder()
-                .respondents1(List.of(
-                    element(respondentId, respondent),
-                    element(unchangedRespondentId, unchangedRespondent)
-                ))
-                .build();
-
             Respondent expectedRespondent = respondent.toBuilder()
                 .solicitor(respondent.getSolicitor().toBuilder()
                     .organisation(newOrganisation)
@@ -519,10 +518,6 @@ class MigrateCaseServiceTest {
 
         @Test
         void updateRespondentLAName() {
-            CaseData caseData = CaseData.builder()
-                .respondentLocalAuthority(respondentLA)
-                .build();
-
             RespondentLocalAuthority expectedRespondentLA = respondentLA.toBuilder()
                 .name(newOrgName)
                 .build();
@@ -535,10 +530,6 @@ class MigrateCaseServiceTest {
 
         @Test
         void updateRespondentLAAddress() {
-            CaseData caseData = CaseData.builder()
-                .respondentLocalAuthority(respondentLA)
-                .build();
-
             RespondentLocalAuthority expectedRespondentLA = respondentLA.toBuilder()
                 .address(newAddress)
                 .build();
@@ -551,10 +542,6 @@ class MigrateCaseServiceTest {
 
         @Test
         void updateRespondentLAPhoneNumber() {
-            CaseData caseData = CaseData.builder()
-                .respondentLocalAuthority(respondentLA)
-                .build();
-
             RespondentLocalAuthority expectedRespondentLA = respondentLA.toBuilder()
                 .phoneNumber(newPhoneNumber.toString())
                 .build();
@@ -567,10 +554,6 @@ class MigrateCaseServiceTest {
 
         @Test
         void updateRespondentLAOrg() {
-            CaseData caseData = CaseData.builder()
-                .respondentLocalAuthority(respondentLA)
-                .build();
-
             RespondentLocalAuthority expectedRespondentLA = respondentLA.toBuilder()
                 .organisation(newOrganisation)
                 .build();
