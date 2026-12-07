@@ -1193,6 +1193,17 @@ public class MigrateCaseService {
 
         return Map.of("respondentLocalAuthority", updatedRespondentLA);
     }
+
+    public Map<String, RespondentLocalAuthority> updateRespondentLAPhoneNumber(CaseData caseData, String phone) {
+        RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
+
+        RespondentLocalAuthority updatedRespondentLA = respondentLA.toBuilder()
+            .phoneNumber(phone)
+            .build();
+
+        return Map.of("respondentLocalAuthority", updatedRespondentLA);
+    }
+
     public Map<String, RespondentLocalAuthority> updateRespondentLAOrg(CaseData caseData, String newOrgName,
                                                                     String newOrgId) {
         RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
