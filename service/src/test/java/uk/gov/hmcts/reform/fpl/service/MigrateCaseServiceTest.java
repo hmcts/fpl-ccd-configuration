@@ -405,6 +405,14 @@ class MigrateCaseServiceTest {
 
         private final Telephone phoneNumber = Telephone.builder()
             .telephoneNumber("01234567890").build();
+        private final Telephone newPhoneNumber = Telephone.builder()
+            .telephoneNumber("09876543210").build();
+
+        private final Address newAddress = Address.builder()
+            .addressLine1("Flat 1001")
+            .addressLine2("Pinnacle Apartments")
+            .addressLine3("Saffron Central Square")
+            .postcode("CRO 2GE").build();
 
         private int policyIndex = 0;
 
@@ -510,7 +518,23 @@ class MigrateCaseServiceTest {
         }
 
         @Test
-        void updateRespondentLA() {
+        void updateRespondentLAAddress() {
+            CaseData caseData = CaseData.builder()
+                .respondentLocalAuthority(respondentLA)
+                .build();
+
+            RespondentLocalAuthority expectedRespondentLA = respondentLA.toBuilder()
+                .address(newAddress)
+                .build();
+
+            Map<String, RespondentLocalAuthority> result =
+                underTest.updateRespondentLAAddress(caseData, newOrgId);
+
+            assertThat(result).containsEntry("respondentLocalAuthority", expectedRespondentLA);
+
+        }
+        @Test
+        void updateRespondentLAOrg() {
             CaseData caseData = CaseData.builder()
                 .respondentLocalAuthority(respondentLA)
                 .build();
@@ -520,7 +544,7 @@ class MigrateCaseServiceTest {
                 .build();
 
             Map<String, RespondentLocalAuthority> result =
-                underTest.updateRespondentLA(caseData, newOrgName, newOrgId);
+                underTest.updateRespondentLAOrg(caseData, newOrgName, newOrgId);
 
             assertThat(result).containsEntry("respondentLocalAuthority", expectedRespondentLA);
         }

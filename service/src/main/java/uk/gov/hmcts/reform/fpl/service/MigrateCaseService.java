@@ -8,6 +8,7 @@ import org.apache.commons.codec.binary.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
+import uk.gov.hmcts.reform.fpl.model.Address;
 import uk.gov.hmcts.reform.ccd.model.CaseLocation;
 import uk.gov.hmcts.reform.ccd.model.Organisation;
 import uk.gov.hmcts.reform.ccd.model.OrganisationPolicy;
@@ -56,6 +57,7 @@ import uk.gov.hmcts.reform.fpl.model.order.HearingOrdersBundle;
 import uk.gov.hmcts.reform.fpl.model.order.Order;
 import uk.gov.hmcts.reform.fpl.model.order.generated.GeneratedOrder;
 import uk.gov.hmcts.reform.fpl.utils.ElementUtils;
+import uk.gov.hmcts.reform.rd.model.ContactInformation;
 import uk.gov.hmcts.reform.rd.model.JudicialUserProfile;
 
 import java.time.LocalDate;
@@ -1168,6 +1170,21 @@ public class MigrateCaseService {
     }
 
     public Map<String, RespondentLocalAuthority> updateRespondentLA(CaseData caseData, String newOrgName,
+    public Map<String, RespondentLocalAuthority> updateRespondentLAAddress(CaseData caseData, String newOrgId) {
+        RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
+
+        Optional<Address> newAddress = organisationService.findOrganisation(newOrgId)
+            .flatMap(org -> Optional.ofNullable(org.getContactInformation())
+                .flatMap(contact -> contact.stream().findFirst()))
+            .map(ContactInformation::toAddress);
+
+        RespondentLocalAuthority updatedRespondentLA = respondentLA.toBuilder()
+            .address(newAddress.orElse(respondentLA.getAddress()))
+            .build();
+
+        return Map.of("respondentLocalAuthority", updatedRespondentLA);
+    }
+    public Map<String, RespondentLocalAuthority> updateRespondentLAOrg(CaseData caseData, String newOrgName,
                                                                     String newOrgId) {
         RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
 
