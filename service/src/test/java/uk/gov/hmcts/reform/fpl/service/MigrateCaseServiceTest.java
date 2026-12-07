@@ -518,6 +518,22 @@ class MigrateCaseServiceTest {
         }
 
         @Test
+        void updateRespondentLAName() {
+            CaseData caseData = CaseData.builder()
+                .respondentLocalAuthority(respondentLA)
+                .build();
+
+            RespondentLocalAuthority expectedRespondentLA = respondentLA.toBuilder()
+                .name(newOrgName)
+                .build();
+
+            Map<String, RespondentLocalAuthority> result =
+                underTest.updateRespondentLAName(caseData, newOrgName);
+
+            assertThat(result).containsEntry("respondentLocalAuthority", expectedRespondentLA);
+        }
+
+        @Test
         void updateRespondentLAAddress() {
             CaseData caseData = CaseData.builder()
                 .respondentLocalAuthority(respondentLA)
@@ -531,8 +547,8 @@ class MigrateCaseServiceTest {
                 underTest.updateRespondentLAAddress(caseData, newOrgId);
 
             assertThat(result).containsEntry("respondentLocalAuthority", expectedRespondentLA);
-
         }
+
         @Test
         void updateRespondentLAOrg() {
             CaseData caseData = CaseData.builder()

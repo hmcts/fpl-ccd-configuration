@@ -1169,7 +1169,16 @@ public class MigrateCaseService {
         return Map.of("respondents1", updatedRespondents);
     }
 
-    public Map<String, RespondentLocalAuthority> updateRespondentLA(CaseData caseData, String newOrgName,
+    public Map<String, RespondentLocalAuthority> updateRespondentLAName(CaseData caseData, String newOrgName) {
+        RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
+
+        RespondentLocalAuthority updatedRespondentLA = respondentLA.toBuilder()
+            .name(newOrgName)
+            .build();
+
+        return Map.of("respondentLocalAuthority", updatedRespondentLA);
+    }
+
     public Map<String, RespondentLocalAuthority> updateRespondentLAAddress(CaseData caseData, String newOrgId) {
         RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
 
