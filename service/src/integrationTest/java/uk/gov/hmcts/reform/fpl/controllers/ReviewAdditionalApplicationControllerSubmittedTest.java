@@ -71,7 +71,7 @@ class ReviewAdditionalApplicationControllerSubmittedTest extends AbstractCallbac
 
     @Test
     void shouldPublishNotificationEventOnceAfterSuccessfulInternalUpdate() {
-        CaseData submittedCaseData = buildSubmittedCaseData();
+        final CaseData submittedCaseData = buildSubmittedCaseData();
         CaseData updatedCaseData = CaseData.builder()
             .id(CASE_ID)
             .caseName("Updated case")
