@@ -33,6 +33,17 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.Spy;
+import uk.gov.hmcts.reform.fpl.enums.ApproveAdditionalAppOptions;
+import uk.gov.hmcts.reform.fpl.events.cmo.C2ApplicationRejectedEvent;
+import uk.gov.hmcts.reform.fpl.events.cmo.DraftOrdersApproved;
+import uk.gov.hmcts.reform.fpl.events.cmo.DraftOrdersRejected;
+import uk.gov.hmcts.reform.fpl.events.cmo.ReviewCMOEvent;
+import uk.gov.hmcts.reform.fpl.service.cmo.DraftOrdersEventNotificationBuilder;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -46,6 +57,9 @@ import static uk.gov.hmcts.reform.fpl.enums.YesNo.YES;
 import static uk.gov.hmcts.reform.fpl.utils.ElementUtils.asDynamicList;
 import static uk.gov.hmcts.reform.fpl.utils.ElementUtils.element;
 import static uk.gov.hmcts.reform.fpl.utils.TestDataHelper.testDocumentReference;
+
+import static uk.gov.hmcts.reform.fpl.enums.CMOStatus.APPROVED;
+import static uk.gov.hmcts.reform.fpl.enums.HearingOrderType.C21;
 
 @ExtendWith(MockitoExtension.class)
 class ReviewAdditionalApplicationServiceTest {
@@ -61,6 +75,10 @@ class ReviewAdditionalApplicationServiceTest {
 
     @Mock
     private ApplicationRefusalOrderService applicationRefusalOrderService;
+
+    @Spy
+    private DraftOrdersEventNotificationBuilder draftOrdersEventNotificationBuilder =
+        new DraftOrdersEventNotificationBuilder();
 
     @InjectMocks
     private ReviewAdditionalApplicationService reviewAdditionalApplicationService;
@@ -538,6 +556,161 @@ class ReviewAdditionalApplicationServiceTest {
         assertThat(result.get("refusalOrders")).isEqualTo(List.of(refusedOrder));
         assertThat(result.get("refusedHearingOrders")).isEqualTo(List.of(refusedHearingOrder));
         assertThat(selectedOrderBundle.getValue().getOrders()).hasSize(0);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ApproveAdditionalAppOptions.class, names = {
+        "APPROVE_APPLICATION_AND_ORDER",
+        "APPROVE_APPLICATION_CHANGE_ORDER"
+    })
+    void shouldBuildApprovalEventForNonConfidentialOrder(ApproveAdditionalAppOptions outcome) {
+        final HearingOrder order = HearingOrder.builder()
+            .type(C21)
+            .status(APPROVED)
+            .order(testDocumentReference())
+            .build();
+
+        final CaseData updatedCaseData = CaseData.builder()
+            .ordersToBeSent(List.of(element(order)))
+            .build();
+
+        final CaseData oldCaseData = CaseData.builder()
+            .approveAdditionalAppRouter(outcome)
+            .build();
+
+        List<ReviewCMOEvent> events =
+            reviewAdditionalApplicationService.buildEventsToPublish(updatedCaseData, oldCaseData);
+
+        assertThat(events).hasSize(1);
+        assertThat(events.getFirst()).isInstanceOf(DraftOrdersApproved.class);
+
+        DraftOrdersApproved event = (DraftOrdersApproved) events.getFirst();
+        assertThat(event.getCaseData()).isEqualTo(updatedCaseData);
+        assertThat(event.getApprovedOrders()).containsExactly(order);
+        assertThat(event.getApprovedConfidentialOrders()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ApproveAdditionalAppOptions.class, names = {
+        "APPROVE_APPLICATION_AND_ORDER",
+        "APPROVE_APPLICATION_CHANGE_ORDER"
+    })
+    void shouldBuildApprovalEventForConfidentialOrder(ApproveAdditionalAppOptions outcome) {
+        final Element<HearingOrder> order = element(HearingOrder.builder()
+            .type(C21)
+            .status(APPROVED)
+            .orderConfidential(testDocumentReference())
+            .build());
+
+        final CaseData updatedCaseData = CaseData.builder()
+            .ordersToBeSent(List.of(order))
+            .build();
+
+        final CaseData oldCaseData = CaseData.builder()
+            .approveAdditionalAppRouter(outcome)
+            .build();
+
+        List<ReviewCMOEvent> events =
+            reviewAdditionalApplicationService.buildEventsToPublish(updatedCaseData, oldCaseData);
+
+        assertThat(events).hasSize(1);
+        assertThat(events.getFirst()).isInstanceOf(DraftOrdersApproved.class);
+
+        DraftOrdersApproved event = (DraftOrdersApproved) events.getFirst();
+        assertThat(event.getCaseData()).isEqualTo(updatedCaseData);
+        assertThat(event.getApprovedOrders()).isEmpty();
+        assertThat(event.getApprovedConfidentialOrders()).containsExactly(order);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void shouldBuildRejectedEventWhenApplicantMustChangeOrder(boolean confidential) {
+        final DocumentReference document = testDocumentReference();
+        final HearingOrder order = HearingOrder.builder()
+            .type(C21)
+            .status(RETURNED)
+            .refusedOrder(document)
+            .orderConfidential(confidential ? document : null)
+            .requestedChanges("Please correct paragraph 3")
+            .build();
+
+        final CaseData updatedCaseData = CaseData.builder()
+            .ordersToBeSent(List.of(element(order)))
+            .build();
+
+        final CaseData oldCaseData = CaseData.builder()
+            .approveAdditionalAppRouter(ApproveAdditionalAppOptions.APPLICANT_CHANGE_ORDER)
+            .build();
+
+        List<ReviewCMOEvent> events =
+            reviewAdditionalApplicationService.buildEventsToPublish(updatedCaseData, oldCaseData);
+
+        assertThat(events).hasSize(1);
+        assertThat(events.getFirst()).isInstanceOf(DraftOrdersRejected.class);
+
+        DraftOrdersRejected event = (DraftOrdersRejected) events.getFirst();
+        assertThat(event.getCaseData()).isEqualTo(updatedCaseData);
+        assertThat(event.getRejectedOrders()).containsExactly(order);
+        assertThat(event.getRejectedOrders().getFirst().getRequestedChanges())
+            .isEqualTo("Please correct paragraph 3");
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void shouldBuildRefusalEventForCorrectReviewedApplication(boolean confidential) {
+        final UUID draftOrderId = UUID.randomUUID();
+        final String applicationDate = "1 January 2026, 12:00pm";
+        final String refusalTitle = "Refusal order";
+
+        final C2DocumentBundle c2Bundle = C2DocumentBundle.builder()
+            .uploadedDateTime(applicationDate)
+            .draftOrdersBundle(List.of(
+                element(draftOrderId, DraftOrder.builder().build())))
+            .build();
+
+        final AdditionalApplicationsBundle reviewedApplication =
+            AdditionalApplicationsBundle.builder()
+                .author("applicant@example.com")
+                .applicationReviewed(YES)
+                .c2DocumentBundle(confidential ? null : c2Bundle)
+                .c2DocumentBundleConfidential(confidential ? c2Bundle : null)
+                .build();
+
+        final C2AdditionalApplicationEventData reviewedC2 =
+            C2AdditionalApplicationEventData.builder()
+                .uploadedDateTime(applicationDate)
+                .build();
+
+        final CaseData updatedCaseData = CaseData.builder()
+            .additionalApplicationsBundle(List.of(
+                NEW_BUNDLE_1,
+                element(reviewedApplication)))
+            .build();
+
+        final CaseData oldCaseData = CaseData.builder()
+            .approveAdditionalAppRouter(ApproveAdditionalAppOptions.REFUSE)
+            .confirmApplicationReviewedEventData(
+                ConfirmApplicationReviewedEventData.builder()
+                    .reviewAdditionalAppDraftOrderId(draftOrderId.toString())
+                    .c2AdditionalApplicationToBeReview(reviewedC2)
+                    .build())
+            .build();
+
+        when(applicationRefusalOrderService.getRefusalOrderTitle(applicationDate))
+            .thenReturn(refusalTitle);
+
+        List<ReviewCMOEvent> events =
+            reviewAdditionalApplicationService.buildEventsToPublish(updatedCaseData, oldCaseData);
+
+        assertThat(events).hasSize(1);
+        assertThat(events.getFirst()).isInstanceOf(C2ApplicationRejectedEvent.class);
+
+        C2ApplicationRejectedEvent event = (C2ApplicationRejectedEvent) events.getFirst();
+        assertThat(event.getCaseData()).isEqualTo(updatedCaseData);
+        assertThat(event.getSelectedAdditionalApplicationBundle())
+            .isEqualTo(reviewedApplication);
+        assertThat(event.getC2DocumentRefused()).isEqualTo(reviewedC2);
+        assertThat(event.getRefusalOrderTitle()).isEqualTo(refusalTitle);
     }
 
     private static C2AdditionalApplicationEventData buildReviewC2AdditionalApplicationEventData(
