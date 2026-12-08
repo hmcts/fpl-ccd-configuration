@@ -20,6 +20,7 @@ import uk.gov.hmcts.reform.fpl.model.order.HearingOrdersBundle;
 import uk.gov.hmcts.reform.fpl.model.order.generated.GeneratedOrder;
 import uk.gov.hmcts.reform.fpl.service.cmo.ApplicationListNextHearingOrderService;
 import uk.gov.hmcts.reform.fpl.service.cmo.ApproveDraftOrdersService;
+import uk.gov.hmcts.reform.fpl.service.cmo.DraftOrdersEventNotificationBuilder;
 import uk.gov.hmcts.reform.fpl.service.cmo.HearingOrderGenerator;
 
 import java.time.LocalDateTime;
@@ -52,6 +53,7 @@ public class ReviewAdditionalApplicationService {
     private final ApplicationRefusalOrderService refusalOrderService;
     private final ApplicationListNextHearingOrderService applicationListNextHearingOrderService;
     private final HearingOrderGenerator hearingOrderGenerator;
+    private final DraftOrdersEventNotificationBuilder draftOrdersEventNotificationBuilder;
 
     public Map<String, Object> initEventField(CaseData caseData) {
         Map<String, Object> resultMap = new HashMap<>();
@@ -197,6 +199,8 @@ public class ReviewAdditionalApplicationService {
             CMOStatus.RETURNED
         );
 
+        updates.put("ordersToBeSent", List.of(rejectedOrder));
+
         if (orderElement.getValue().isConfidentialOrder()) {
             updates.putAll(addToConfidentialOrderBundle(hearingOrdersBundle, orderElement,
                 caseData.getConfidentialRefusedOrders(), rejectedOrder));
@@ -323,21 +327,43 @@ public class ReviewAdditionalApplicationService {
     }
 
     public List<ReviewCMOEvent> buildEventsToPublish(CaseData caseData, CaseData oldCaseData) {
-        ConfirmApplicationReviewedEventData oldEventData = oldCaseData.getConfirmApplicationReviewedEventData();
-        Element<AdditionalApplicationsBundle> selectedBundle = getSelectedApplicationsToBeReviewed(caseData);
-        C2DocumentBundle rejectedC2Bundle = oldEventData.getC2AdditionalApplicationToBeReview();
+        ApproveAdditionalAppOptions selectedOption = oldCaseData.getApproveAdditionalAppRouter();
 
-        List<ReviewCMOEvent> eventsToPublish = new ArrayList<>();
-
-        if (ApproveAdditionalAppOptions.REFUSE.equals(oldCaseData.getApproveAdditionalAppRouter())) {
-            eventsToPublish.add(C2ApplicationRejectedEvent.builder()
-                .caseData(caseData)
-                .selectedAdditionalApplicationBundle(selectedBundle.getValue())
-                .c2DocumentRefused(rejectedC2Bundle)
-                .refusalOrderTitle(refusalOrderService.getRefusalOrderTitle(rejectedC2Bundle.getUploadedDateTime()))
-                .build());
+        if (ApproveAdditionalAppOptions.APPROVE_APPLICATION_AND_ORDER.equals(selectedOption)
+            || ApproveAdditionalAppOptions.APPROVE_APPLICATION_CHANGE_ORDER.equals(selectedOption)
+            || ApproveAdditionalAppOptions.APPLICANT_CHANGE_ORDER.equals(selectedOption)) {
+            return draftOrdersEventNotificationBuilder.buildEventsToPublish(caseData);
         }
 
-        return eventsToPublish;
+        if (!ApproveAdditionalAppOptions.REFUSE.equals(selectedOption)) {
+            return List.of();
+        }
+
+        ConfirmApplicationReviewedEventData oldEventData =
+            oldCaseData.getConfirmApplicationReviewedEventData();
+        UUID draftOrderId = UUID.fromString(oldEventData.getReviewAdditionalAppDraftOrderId());
+
+        AdditionalApplicationsBundle selectedBundle = caseData.getAdditionalApplicationsBundle().stream()
+            .map(Element::getValue)
+            .filter(bundle -> {
+                C2DocumentBundle c2Bundle = getRelevantC2DocumentBundle(bundle);
+                return c2Bundle != null
+                    && !isEmpty(c2Bundle.getDraftOrdersBundle())
+                    && c2Bundle.getDraftOrdersBundle().stream()
+                    .anyMatch(order -> draftOrderId.equals(order.getId()));
+            })
+            .findFirst()
+            .orElseThrow(() -> new IllegalStateException(
+                "No C2 application found for draft order " + draftOrderId));
+
+        C2DocumentBundle refusedC2Bundle = oldEventData.getC2AdditionalApplicationToBeReview();
+
+        return List.of(C2ApplicationRejectedEvent.builder()
+            .caseData(caseData)
+            .selectedAdditionalApplicationBundle(selectedBundle)
+            .c2DocumentRefused(refusedC2Bundle)
+            .refusalOrderTitle(
+                refusalOrderService.getRefusalOrderTitle(refusedC2Bundle.getUploadedDateTime()))
+            .build());
     }
 }

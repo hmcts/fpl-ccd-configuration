@@ -286,5 +286,37 @@ class ReviewAdditionalApplicationControllerPostSubmitAboutToSubmitTest extends A
             .hearingOrdersBundlesDrafts(List.of(hearingOrdersBundle))
             .build();
     }
+
+    @Test
+    void shouldClearPreviousNotificationOrdersAndRecordSelectedHearingId() {
+        UUID hearingId = UUID.randomUUID();
+        CaseData initialCaseData = buildCaseData(APPROVE_APPLICATION_AND_ORDER, false);
+
+        Element<HearingOrdersBundle> selectedBundle =
+            initialCaseData.getHearingOrdersBundlesDrafts().getFirst();
+        selectedBundle.getValue().setHearingId(hearingId);
+
+        CaseData caseData = initialCaseData.toBuilder()
+            .ordersToBeSent(List.of(element(HearingOrder.builder()
+                .title("Order from an earlier review")
+                .build())))
+            .build();
+
+        doAnswer(invocation -> {
+            Map<String, Object> data = invocation.getArgument(1);
+            assertThat(data).doesNotContainKey("ordersToBeSent");
+            return null;
+        }).when(approveDraftOrdersService)
+            .approveAndSealDraftOrder(any(), any(), any(), any(), any());
+
+        when(approveDraftOrdersService.updateHearingDraftOrdersBundle(any(), any()))
+            .thenReturn(Map.of("hearingOrdersBundlesDrafts", List.of()));
+
+        AboutToStartOrSubmitCallbackResponse response = postPostSubmitAboutToSubmit(caseData);
+
+        assertThat(response.getData()).doesNotContainKey("ordersToBeSent");
+        assertThat(extractCaseData(response).getLastHearingOrderDraftsHearingId())
+            .isEqualTo(hearingId);
+    }
 }
 

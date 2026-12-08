@@ -251,6 +251,7 @@ class ReviewAdditionalApplicationServiceTest {
 
         assertThat(result.get("refusedHearingOrders")).isEqualTo(List.of(rejectedOrder));
         assertThat(result.get("hearingOrdersBundlesDrafts")).isEqualTo(List.of());
+        assertThat(result.get("ordersToBeSent")).isEqualTo(List.of(rejectedOrder));
         verify(approveDraftOrdersService).updateHearingDraftOrdersBundle(caseData, hearingBundle);
     }
 
@@ -285,6 +286,7 @@ class ReviewAdditionalApplicationServiceTest {
         assertThat(result.get("refusedHearingOrdersLA")).isEqualTo(List.of(rejectedOrder));
         assertThat(result).doesNotContainKey("refusedHearingOrders");
         assertThat(result.get("hearingOrdersBundlesDrafts")).isEqualTo(List.of());
+        assertThat(result.get("ordersToBeSent")).isEqualTo(List.of(rejectedOrder));
         verify(approveDraftOrdersService).updateHearingDraftOrdersBundle(caseData, hearingBundle);
     }
 

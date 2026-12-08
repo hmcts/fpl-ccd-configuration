@@ -191,14 +191,20 @@ public class ReviewAdditionalApplicationController extends CallbackController {
 
         CaseDetails caseDetails = coreCaseDataService.performPostSubmitCallbackWithoutChange(oldCaseDetails.getId(),
             "internal-change-approve-add-apps");
+        CaseData oldCaseData = getCaseData(oldCaseDetails);
 
         if (isEmpty(caseDetails)) {
-            // if our callback has failed 3 times, all we have is the prior caseData to send notifications based on
+            log.error("C2 review internal callback failed for case {}. Notifications were not published.",
+                oldCaseDetails.getId());
             caseDetails = oldCaseDetails;
+        } else {
+            reviewAdditionalApplicationService
+                .buildEventsToPublish(getCaseData(caseDetails), oldCaseData)
+                .forEach(this::publishEvent);
         }
 
         CaseData caseData = getCaseData(caseDetails);
-        CaseData oldCaseData = getCaseData(oldCaseDetails);
+
         ConfirmApplicationReviewedEventData oldEventData = oldCaseData.getConfirmApplicationReviewedEventData();
         boolean isConfidential = YES.equals(oldEventData.getReviewAdditionalAppIsConfidential());
         ApproveAdditionalAppOptions selectedOption = oldCaseData.getApproveAdditionalAppRouter();
@@ -219,6 +225,7 @@ public class ReviewAdditionalApplicationController extends CallbackController {
         CaseDetails caseDetails = callbackRequest.getCaseDetails();
         CaseData caseData = getCaseData(caseDetails);
         Map<String, Object> data = caseDetails.getData();
+        data.remove("ordersToBeSent");
 
         ConfirmApplicationReviewedEventData eventData = caseData.getConfirmApplicationReviewedEventData();
         UUID draftOrderId = UUID.fromString(eventData.getReviewAdditionalAppDraftOrderId());
@@ -238,6 +245,9 @@ public class ReviewAdditionalApplicationController extends CallbackController {
             .orElseThrow(() -> new HearingOrdersBundleNotFoundException(
                 "No HearingOrdersBundle found containing order with element id: " + draftOrderId
             ));
+
+        data.put("lastHearingOrderDraftsHearingId",
+            bundleFromDraftOrder.getValue().getHearingId());
 
         switch (caseData.getApproveAdditionalAppRouter()) {
             case APPROVE_APPLICATION_AND_ORDER: {
