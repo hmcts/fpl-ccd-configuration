@@ -29,6 +29,7 @@ import uk.gov.hmcts.reform.fpl.service.cmo.ApplicationListNextHearingOrderServic
 import uk.gov.hmcts.reform.fpl.service.cmo.ApproveDraftOrdersService;
 import uk.gov.hmcts.reform.fpl.service.cmo.HearingOrderGenerator;
 import uk.gov.hmcts.reform.fpl.service.markdown.ReviewAdditionalApplicationMarkdownService;
+import uk.gov.hmcts.reform.fpl.model.ApproveOrderUrgencyOption;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -66,6 +67,7 @@ public class ReviewAdditionalApplicationController extends CallbackController {
 
         caseDetails.getData().remove("judgeType");
         caseDetails.getData().remove("manualJudgeDetails");
+        caseDetails.getData().remove("confirmOrderContainsPriorityAction");
 
         caseDetails.getData().putAll(reviewAdditionalApplicationService.initEventField(caseData));
 
@@ -226,6 +228,14 @@ public class ReviewAdditionalApplicationController extends CallbackController {
         CaseData caseData = getCaseData(caseDetails);
         Map<String, Object> data = caseDetails.getData();
         data.remove("ordersToBeSent");
+
+        boolean containsPriorityAction =
+            data.get("confirmOrderContainsPriorityAction") instanceof List<?> selectedActions
+                && selectedActions.contains("CONTAINS_PRIORITY_ACTION");
+
+        data.put("orderReviewUrgency", ApproveOrderUrgencyOption.builder()
+            .urgency(containsPriorityAction ? List.of(YES) : List.of())
+            .build());
 
         ConfirmApplicationReviewedEventData eventData = caseData.getConfirmApplicationReviewedEventData();
         UUID draftOrderId = UUID.fromString(eventData.getReviewAdditionalAppDraftOrderId());

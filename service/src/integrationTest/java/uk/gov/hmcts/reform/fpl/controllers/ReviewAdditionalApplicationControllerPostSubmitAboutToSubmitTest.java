@@ -22,6 +22,9 @@ import uk.gov.hmcts.reform.fpl.service.ccd.CoreCaseDataService;
 import uk.gov.hmcts.reform.fpl.service.cmo.ApproveDraftOrdersService;
 import uk.gov.hmcts.reform.fpl.service.cmo.HearingOrderGenerator;
 import uk.gov.hmcts.reform.fpl.service.markdown.ReviewAdditionalApplicationMarkdownService;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import uk.gov.hmcts.reform.fpl.model.ApproveOrderUrgencyOption;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -317,6 +320,37 @@ class ReviewAdditionalApplicationControllerPostSubmitAboutToSubmitTest extends A
         assertThat(response.getData()).doesNotContainKey("ordersToBeSent");
         assertThat(extractCaseData(response).getLastHearingOrderDraftsHearingId())
             .isEqualTo(hearingId);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void shouldMapPriorityActionToNotificationUrgency(boolean priorityAction) {
+        final CaseData caseData = buildCaseData(APPROVE_APPLICATION_AND_ORDER, false);
+
+        final var callbackRequest =
+            toCallBackRequest(caseData, CaseData.builder().build());
+
+        callbackRequest.getCaseDetails().getData().put(
+            "confirmOrderContainsPriorityAction",
+            priorityAction ? List.of("CONTAINS_PRIORITY_ACTION") : List.of());
+
+        // A prior review was urgent. The current selection must replace it.
+        callbackRequest.getCaseDetails().getData().put(
+            "orderReviewUrgency",
+            ApproveOrderUrgencyOption.builder().urgency(List.of(YES)).build());
+
+        Map<String, Object> body = postMetadataCallback(
+            "/callback/review-additional-application/post-submit-callback/about-to-submit",
+            callbackRequest);
+
+        AboutToStartOrSubmitCallbackResponse response =
+            mapper.convertValue(body, AboutToStartOrSubmitCallbackResponse.class);
+
+        ApproveOrderUrgencyOption urgency =
+            extractCaseData(response).getOrderReviewUrgency();
+
+        assertThat(urgency.getUrgency())
+            .containsExactlyElementsOf(priorityAction ? List.of(YES) : List.of());
     }
 }
 
