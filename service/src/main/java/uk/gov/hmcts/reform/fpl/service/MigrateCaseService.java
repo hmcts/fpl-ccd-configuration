@@ -41,6 +41,7 @@ import uk.gov.hmcts.reform.fpl.model.Proceeding;
 import uk.gov.hmcts.reform.fpl.model.Recipients;
 import uk.gov.hmcts.reform.fpl.model.Respondent;
 import uk.gov.hmcts.reform.fpl.model.RespondentLocalAuthority;
+import uk.gov.hmcts.reform.fpl.model.RespondentParty;
 import uk.gov.hmcts.reform.fpl.model.RespondentSolicitor;
 import uk.gov.hmcts.reform.fpl.model.SentDocuments;
 import uk.gov.hmcts.reform.fpl.model.SkeletonArgument;
@@ -50,6 +51,7 @@ import uk.gov.hmcts.reform.fpl.model.common.C2DocumentBundle;
 import uk.gov.hmcts.reform.fpl.model.common.DocumentBundle;
 import uk.gov.hmcts.reform.fpl.model.common.Element;
 import uk.gov.hmcts.reform.fpl.model.common.SubmittedC1WithSupplementBundle;
+import uk.gov.hmcts.reform.fpl.model.common.Telephone;
 import uk.gov.hmcts.reform.fpl.model.judicialmessage.JudicialMessage;
 import uk.gov.hmcts.reform.fpl.model.order.DraftOrder;
 import uk.gov.hmcts.reform.fpl.model.order.HearingOrder;
@@ -1136,8 +1138,16 @@ public class MigrateCaseService {
             .build());
     }
 
-    public Map<String, List<Element<Respondent>>> updateRespondents(CaseData caseData, String orgName,
-                                                                    String newOrgName, String orgId, String newOrgId) {
+    // Mandatory parameters are caseData, orgName, orgId + whatever needs adding to caseData
+    // The rest can be passed as null if they don't need to be updated
+    public Map<String, List<Element<Respondent>>> updateRespondents1(CaseData caseData,
+                                                                        String newOrgName,
+                                                                        String newOrgId,
+                                                                        Address partyAddress,
+                                                                        String partyFirstName,
+                                                                        String orgName,
+                                                                        String orgId,
+                                                                        String solicitorPhone) {
         List<Element<Respondent>> respondents = caseData.getRespondents1();
         List<Element<Respondent>> updatedRespondents = new ArrayList<>(respondents);
 
@@ -1151,17 +1161,35 @@ public class MigrateCaseService {
                     && orgName.equals(organisation.getOrganisationName());
             })
             .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException(format("Fail to find respondents with org {}", orgId)));
+            .orElseThrow(() -> new IllegalArgumentException(
+                format("Fail to find respondents with orgId %s or orgName %s", orgId, orgName)));
 
-        int index = updatedRespondents.indexOf(respondentToUpdate);
+        final int index = updatedRespondents.indexOf(respondentToUpdate);
         Respondent respondentToUpdateValue = respondentToUpdate.getValue();
         RespondentSolicitor respondentSolicitor = respondentToUpdateValue.getSolicitor();
 
+        RespondentParty.RespondentPartyBuilder partyBuilder = respondentToUpdateValue.getParty().toBuilder();
+        RespondentSolicitor.RespondentSolicitorBuilder solicitorBuilder = respondentSolicitor.toBuilder()
+            .organisation(createNewOrganisation(newOrgId, newOrgName));
+
+        Telephone solicitorTelephone = respondentSolicitor.getTelephoneNumber().toBuilder()
+            .telephoneNumber(solicitorPhone)
+            .build();
+
+        if (partyAddress != null) {
+            partyBuilder.address(partyAddress);
+        }
+        if (partyFirstName != null) {
+            partyBuilder.firstName(partyFirstName);
+        }
+        if (solicitorPhone != null) {
+            solicitorBuilder.telephoneNumber(solicitorTelephone);
+        }
+
         Element<Respondent> updatedRespondentElement = respondentToUpdate.toBuilder()
             .value(respondentToUpdateValue.toBuilder()
-                .solicitor(respondentSolicitor.toBuilder()
-                    .organisation(createNewOrganisation(newOrgId, newOrgName))
-                    .build())
+                .party(partyBuilder.build())
+                .solicitor(solicitorBuilder.build())
                 .build())
             .build();
 

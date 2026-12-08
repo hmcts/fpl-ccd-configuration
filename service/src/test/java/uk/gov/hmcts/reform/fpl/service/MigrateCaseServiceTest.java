@@ -498,17 +498,98 @@ class MigrateCaseServiceTest {
         }
 
         @Test
-        void updateRespondents() {
+        void updateRespondents1() {
+            Respondent expectedRespondent = respondent.toBuilder()
+                .party(respondent.getParty().toBuilder()
+                    .firstName("Test")
+                    .address(newAddress)
+                    .build())
+                .solicitor(respondent.getSolicitor().toBuilder()
+                    .organisation(newOrganisation)
+                    .telephoneNumber(newPhoneNumber)
+                    .build())
+                .build();
+
+            Map<String, List<Element<Respondent>>> result = underTest.updateRespondents1(caseData, newOrgName,
+                                                                            newOrgId, newAddress, "Test",
+                                                                            previousOrganisation.getOrganisationName(),
+                                                                            previousOrganisation.getOrganisationID(),
+                                                                            newPhoneNumber.getTelephoneNumber());
+
+            assertThat(result).containsEntry("respondents1", List.of(
+                element(respondentId, expectedRespondent),
+                element(unchangedRespondentId, unchangedRespondent)
+            ));
+        }
+
+        @Test
+        void updateRespondents1SolicitorOrgOnly() {
             Respondent expectedRespondent = respondent.toBuilder()
                 .solicitor(respondent.getSolicitor().toBuilder()
                     .organisation(newOrganisation)
                     .build())
                 .build();
 
-            Map<String, List<Element<Respondent>>> result = underTest.updateRespondents(
-                caseData, previousOrganisation.getOrganisationName(), newOrgName,
-                previousOrganisation.getOrganisationID(), newOrgId
-            );
+            Map<String, List<Element<Respondent>>> result = underTest.updateRespondents1(caseData, newOrgName,
+                newOrgId, null, null, orgName, orgId, null);
+
+            assertThat(result).containsEntry("respondents1", List.of(
+                element(respondentId, expectedRespondent),
+                element(unchangedRespondentId, unchangedRespondent)
+            ));
+        }
+
+        @Test
+        void updateRespondents1SolicitorPhoneOnly() {
+            Respondent expectedRespondent = respondent.toBuilder()
+                .solicitor(respondent.getSolicitor().toBuilder()
+                    .telephoneNumber(newPhoneNumber)
+                    .organisation(newOrganisation)
+                    .build())
+                .build();
+
+            Map<String, List<Element<Respondent>>> result = underTest.updateRespondents1(caseData, newOrgName,
+                newOrgId, null, null, orgName, orgId, newPhoneNumber.getTelephoneNumber());
+
+            assertThat(result).containsEntry("respondents1", List.of(
+                element(respondentId, expectedRespondent),
+                element(unchangedRespondentId, unchangedRespondent)
+            ));
+        }
+
+        @Test
+        void updateRespondents1PartyFirstNameOnly() {
+            Respondent expectedRespondent = respondent.toBuilder()
+                .party(respondent.getParty().toBuilder()
+                    .firstName("Test")
+                    .build())
+                .solicitor(respondent.getSolicitor().toBuilder()
+                    .organisation(newOrganisation)
+                    .build())
+                .build();
+
+            Map<String, List<Element<Respondent>>> result = underTest.updateRespondents1(caseData, newOrgName,
+                newOrgId, null, "Test", orgName, orgId, null);
+
+            assertThat(result).containsEntry("respondents1", List.of(
+                element(respondentId, expectedRespondent),
+                element(unchangedRespondentId, unchangedRespondent)
+            ));
+        }
+
+        @Test
+        void updateRespondents1PartyAddressOnly() {
+            Respondent expectedRespondent = respondent.toBuilder()
+                .party(respondent.getParty().toBuilder()
+                    .address(newAddress)
+                    .build())
+                .solicitor(respondent.getSolicitor().toBuilder()
+                    .organisation(newOrganisation)
+                    .build())
+                .build();
+
+            Map<String, List<Element<Respondent>>> result = underTest.updateRespondents1(caseData, newOrgName,
+                newOrgId, newAddress, null, orgName, orgId, null);
 
             assertThat(result).containsEntry("respondents1", List.of(
                 element(respondentId, expectedRespondent),
