@@ -1172,10 +1172,6 @@ public class MigrateCaseService {
         RespondentSolicitor.RespondentSolicitorBuilder solicitorBuilder = respondentSolicitor.toBuilder()
             .organisation(createNewOrganisation(newOrgId, newOrgName));
 
-        Telephone solicitorTelephone = respondentSolicitor.getTelephoneNumber().toBuilder()
-            .telephoneNumber(solicitorPhone)
-            .build();
-
         if (partyAddress != null) {
             partyBuilder.address(partyAddress);
         }
@@ -1183,7 +1179,10 @@ public class MigrateCaseService {
             partyBuilder.firstName(partyFirstName);
         }
         if (solicitorPhone != null) {
-            solicitorBuilder.telephoneNumber(solicitorTelephone);
+            Telephone telephone = respondentSolicitor.getTelephoneNumber();
+            solicitorBuilder.telephoneNumber(solicitorPhone == null
+                ? Telephone.builder().telephoneNumber(solicitorPhone).build()
+                : telephone.toBuilder().telephoneNumber(solicitorPhone).build());
         }
 
         Element<Respondent> updatedRespondentElement = respondentToUpdate.toBuilder()
@@ -1244,42 +1243,57 @@ public class MigrateCaseService {
     }
 
     public Map<String, List<Element<AdditionalApplicationsBundle>>> updateAdditionalApplications(CaseData caseData,
-                                                                                                 String newOrgName,
-                                                                                                 String orgName,
-                                                                                                 String newOrgId,
-                                                                                                 String orgId,
-                                                                                                 List<UUID> bundleIds) {
+                                                                             List<UUID> bundleIds, String newOrgName,
+                                                                             String newOrgId, Address partyAddress,
+                                                                             String partyFirstName, String orgName,
+                                                                             String orgId, String solicitorPhone) {
         List<Element<AdditionalApplicationsBundle>> updatedBundle =
             caseData.getAdditionalApplicationsBundle().stream()
-                .map(b -> {
-                    if (!bundleIds.contains(b.getId())) {
-                        return b;
+                .map(bundleEle -> {
+                    if (!bundleIds.contains(bundleEle.getId())) {
+                        return bundleEle;
                     }
 
-                    AdditionalApplicationsBundle bundle = b.getValue();
+                    AdditionalApplicationsBundle bundle = bundleEle.getValue();
                     C2DocumentBundle c2Bundle = bundle.getC2DocumentBundle();
 
                     if (c2Bundle == null || c2Bundle.getRespondents() == null) {
-                        return b;
+                        return bundleEle;
                     }
 
                     List<Element<Respondent>> updatedRespondents = c2Bundle.getRespondents().stream()
-                        .map(r -> {
-                            Respondent respondent = r.getValue();
+                        .map(respondentEle -> {
+                            Respondent respondent = respondentEle.getValue();
                             RespondentSolicitor solicitor = respondent.getSolicitor();
                             Organisation organisation = solicitor == null ? null : solicitor.getOrganisation();
 
                             if (organisation == null
                                 || !Objects.equals(orgId, organisation.getOrganisationID())
                                 || !Objects.equals(orgName, organisation.getOrganisationName())) {
-                                return r;
+                                return respondentEle;
                             }
 
-                            return r.toBuilder()
+                            RespondentParty.RespondentPartyBuilder partyBuilder = respondent.getParty().toBuilder();
+                            RespondentSolicitor.RespondentSolicitorBuilder solicitorBuilder = solicitor.toBuilder()
+                                .organisation(createNewOrganisation(newOrgId, newOrgName));
+
+                            if (partyAddress != null) {
+                                partyBuilder.address(partyAddress);
+                            }
+                            if (partyFirstName != null) {
+                                partyBuilder.firstName(partyFirstName);
+                            }
+                            if (solicitorPhone != null) {
+                                Telephone telephone = solicitor.getTelephoneNumber();
+                                solicitorBuilder.telephoneNumber(solicitorPhone == null
+                                    ? Telephone.builder().telephoneNumber(solicitorPhone).build()
+                                    : telephone.toBuilder().telephoneNumber(solicitorPhone).build());
+                            }
+
+                            return respondentEle.toBuilder()
                                 .value(respondent.toBuilder()
-                                    .solicitor(solicitor.toBuilder()
-                                        .organisation(createNewOrganisation(newOrgId, newOrgName))
-                                        .build())
+                                    .party(partyBuilder.build())
+                                    .solicitor(solicitorBuilder.build())
                                     .build())
                                 .build();
                         })
@@ -1289,7 +1303,7 @@ public class MigrateCaseService {
                         .respondents(updatedRespondents)
                         .build();
 
-                    return b.toBuilder()
+                    return bundleEle.toBuilder()
                         .value(bundle.toBuilder()
                             .c2DocumentBundle(updatedC2Bundle)
                             .build())

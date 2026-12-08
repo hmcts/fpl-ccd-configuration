@@ -416,6 +416,11 @@ class MigrateCaseServiceTest {
             .addressLine2("Pinnacle Apartments")
             .addressLine3("Saffron Central Square")
             .postcode("CRO 2GE").build();
+        private final Address oldAddress = Address.builder()
+            .addressLine1("Line 1")
+            .addressLine2("Line 2")
+            .addressLine3("Line 3")
+            .postcode("EC1A 1AA").build();
 
         private int policyIndex = 0;
 
@@ -657,10 +662,14 @@ class MigrateCaseServiceTest {
             List<UUID> bundleIds = List.of(bundleId, bundleWithoutC2Id, bundleId2);
 
             Respondent changedRespondent = Respondent.builder()
-                .party(RespondentParty.builder().firstName("Test1").build())
+                .party(RespondentParty.builder()
+                    .firstName("Test1")
+                    .address(oldAddress)
+                    .build())
                 .solicitor(RespondentSolicitor.builder()
                     .email("solicitor@example.com")
                     .organisation(previousOrganisation)
+                    .telephoneNumber(phoneNumber)
                     .build())
                 .build();
             Respondent respondentWithoutSolicitor = Respondent.builder()
@@ -707,8 +716,13 @@ class MigrateCaseServiceTest {
 
             Element<Respondent> expectedChangedRespondent = element(changedRespondentId,
                 changedRespondent.toBuilder()
+                    .party(changedRespondent.getParty().toBuilder()
+                        .firstName("Test5")
+                        .address(newAddress)
+                        .build())
                     .solicitor(changedRespondent.getSolicitor().toBuilder()
                         .organisation(newOrganisation)
+                        .telephoneNumber(newPhoneNumber)
                         .build())
                     .build());
             Element<AdditionalApplicationsBundle> expectedBundle1 = element(bundleId,
@@ -736,8 +750,8 @@ class MigrateCaseServiceTest {
                     .build());
 
             Map<String, List<Element<AdditionalApplicationsBundle>>> result =
-                underTest.updateAdditionalApplications(caseData, newOrgName, orgName,
-                    newOrgId, orgId, bundleIds);
+                underTest.updateAdditionalApplications(caseData, bundleIds, newOrgName, newOrgId, newAddress,
+                                                       "Test5", orgName, orgId, newPhoneNumber.getTelephoneNumber());
 
             assertThat(result).containsEntry("additionalApplicationsBundle",
                 List.of(expectedBundle1, bundleWithoutC2, expectedBundle2));
