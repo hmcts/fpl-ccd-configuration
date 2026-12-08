@@ -1180,7 +1180,7 @@ public class MigrateCaseService {
         }
         if (solicitorPhone != null) {
             Telephone telephone = respondentSolicitor.getTelephoneNumber();
-            solicitorBuilder.telephoneNumber(solicitorPhone == null
+            solicitorBuilder.telephoneNumber(telephone == null
                 ? Telephone.builder().telephoneNumber(solicitorPhone).build()
                 : telephone.toBuilder().telephoneNumber(solicitorPhone).build());
         }
@@ -1285,7 +1285,7 @@ public class MigrateCaseService {
                             }
                             if (solicitorPhone != null) {
                                 Telephone telephone = solicitor.getTelephoneNumber();
-                                solicitorBuilder.telephoneNumber(solicitorPhone == null
+                                solicitorBuilder.telephoneNumber(telephone == null
                                     ? Telephone.builder().telephoneNumber(solicitorPhone).build()
                                     : telephone.toBuilder().telephoneNumber(solicitorPhone).build());
                             }
