@@ -1140,60 +1140,107 @@ public class MigrateCaseService {
 
     // Mandatory parameters are caseData, orgName, orgId + whatever needs adding to caseData
     // The rest can be passed as null if they don't need to be updated
-    public Map<String, List<Element<Respondent>>> updateRespondents1(CaseData caseData,
-                                                                        String newOrgName,
-                                                                        String newOrgId,
-                                                                        Address partyAddress,
-                                                                        String partyFirstName,
-                                                                        String orgName,
-                                                                        String orgId,
-                                                                        String solicitorPhone) {
+    public Map<String, List<Element<Respondent>>> updateRespondents1(CaseData caseData, String newOrgName,
+                                                                     String newOrgId, String orgName, String orgId,
+                                                                     String solicitorPhone, String partyFirstName,
+                                                                     Address partyAddress) {
         List<Element<Respondent>> respondents = caseData.getRespondents1();
-        List<Element<Respondent>> updatedRespondents = new ArrayList<>(respondents);
+        Element<Respondent> respondentToUpdate = findRespondentToUpdate(respondents, orgName, orgId);
 
-        Element<Respondent> respondentToUpdate = respondents.stream()
-            .filter(r -> {
-                RespondentSolicitor solicitor = r.getValue().getSolicitor();
+        Element<Respondent> updatedRespondent = updateRespondentSolicitorOrganisation(
+            respondentToUpdate, newOrgName, newOrgId
+        );
+        updatedRespondent = updateRespondentSolicitorTelephoneNumber(updatedRespondent, solicitorPhone);
+        updatedRespondent = updateRespondentPartyFirstName(updatedRespondent, partyFirstName);
+        updatedRespondent = updateRespondentPartyAddress(updatedRespondent, partyAddress);
+
+        int respondentIndex = respondents.indexOf(respondentToUpdate);
+        List<Element<Respondent>> updatedRespondents = new ArrayList<>(respondents);
+        updatedRespondents.set(respondentIndex, updatedRespondent);
+
+        return Map.of("respondents1", updatedRespondents);
+    }
+
+    private Element<Respondent> findRespondentToUpdate(List<Element<Respondent>> respondents,
+                                                       String orgName,
+                                                       String orgId) {
+        return respondents.stream()
+            .filter(element -> {
+                RespondentSolicitor solicitor = element.getValue().getSolicitor();
                 Organisation organisation = solicitor == null ? null : solicitor.getOrganisation();
 
                 return organisation != null
-                    && orgId.equals(organisation.getOrganisationID())
-                    && orgName.equals(organisation.getOrganisationName());
+                    && Objects.equals(orgId, organisation.getOrganisationID())
+                    && Objects.equals(orgName, organisation.getOrganisationName());
             })
             .findFirst()
             .orElseThrow(() -> new IllegalArgumentException(
-                format("Fail to find respondents with orgId %s or orgName %s", orgId, orgName)));
+                format("Fail to find respondents with orgId %s or orgName %s", orgId, orgName)
+            ));
+    }
 
-        final int index = updatedRespondents.indexOf(respondentToUpdate);
-        Respondent respondentToUpdateValue = respondentToUpdate.getValue();
-        RespondentSolicitor respondentSolicitor = respondentToUpdateValue.getSolicitor();
+    private Element<Respondent> updateRespondentSolicitorOrganisation(Element<Respondent> respondentElement,
+                                                                      String newOrgName,
+                                                                      String newOrgId) {
 
-        RespondentParty.RespondentPartyBuilder partyBuilder = respondentToUpdateValue.getParty().toBuilder();
-        RespondentSolicitor.RespondentSolicitorBuilder solicitorBuilder = respondentSolicitor.toBuilder()
-            .organisation(createNewOrganisation(newOrgId, newOrgName));
+        Respondent respondent = respondentElement.getValue();
+        Organisation newOrg = createNewOrganisation(
+            newOrgId == null ? respondent.getSolicitor().getOrganisation().getOrganisationID() : newOrgId,
+            newOrgName == null ?  respondent.getSolicitor().getOrganisation().getOrganisationName() : newOrgName
+        );
+        RespondentSolicitor newSolicitor = respondent.getSolicitor().toBuilder().organisation(newOrg).build();
 
-        if (partyAddress != null) {
-            partyBuilder.address(partyAddress);
-        }
-        if (partyFirstName != null) {
-            partyBuilder.firstName(partyFirstName);
-        }
-        if (solicitorPhone != null) {
-            Telephone telephone = respondentSolicitor.getTelephoneNumber();
-            solicitorBuilder.telephoneNumber(telephone == null
-                ? Telephone.builder().telephoneNumber(solicitorPhone).build()
-                : telephone.toBuilder().telephoneNumber(solicitorPhone).build());
-        }
-
-        Element<Respondent> updatedRespondentElement = respondentToUpdate.toBuilder()
-            .value(respondentToUpdateValue.toBuilder()
-                .party(partyBuilder.build())
-                .solicitor(solicitorBuilder.build())
-                .build())
+        return respondentElement.toBuilder()
+            .value(respondent.toBuilder().solicitor(newSolicitor).build())
             .build();
+    }
 
-        updatedRespondents.set(index, updatedRespondentElement);
-        return Map.of("respondents1", updatedRespondents);
+    private Element<Respondent> updateRespondentSolicitorTelephoneNumber(Element<Respondent> respondentElement,
+                                                                         String solicitorPhone) {
+        if (solicitorPhone == null) {
+            return respondentElement;
+        }
+
+        Respondent respondent = respondentElement.getValue();
+        RespondentSolicitor solicitor = respondent.getSolicitor();
+        Telephone currentTelephone = solicitor.getTelephoneNumber();
+
+        Telephone newTelephone = currentTelephone == null
+            ? Telephone.builder().telephoneNumber(solicitorPhone).build()
+            : currentTelephone.toBuilder().telephoneNumber(solicitorPhone).build();
+
+        RespondentSolicitor newSolicitor = respondent.getSolicitor().toBuilder().telephoneNumber(newTelephone).build();
+
+        return respondentElement.toBuilder()
+            .value(respondent.toBuilder().solicitor(newSolicitor).build())
+            .build();
+    }
+
+    private Element<Respondent> updateRespondentPartyFirstName(Element<Respondent> respondentElement,
+                                                               String partyFirstName) {
+        if (partyFirstName == null) {
+            return respondentElement;
+        }
+
+        Respondent respondent = respondentElement.getValue();
+        RespondentParty newParty = respondent.getParty().toBuilder().firstName(partyFirstName).build();
+
+        return respondentElement.toBuilder()
+            .value(respondent.toBuilder().party(newParty).build())
+            .build();
+    }
+
+    private Element<Respondent> updateRespondentPartyAddress(Element<Respondent> respondentElement,
+                                                             Address partyAddress) {
+        if (partyAddress == null) {
+            return respondentElement;
+        }
+
+        Respondent respondent = respondentElement.getValue();
+        RespondentParty newParty = respondent.getParty().toBuilder().address(partyAddress).build();
+
+        return respondentElement.toBuilder().value(respondent.toBuilder().party(newParty).build())
+            .build();
     }
 
     public Map<String, RespondentLocalAuthority> updateRespondentLAName(CaseData caseData, String newOrgName) {

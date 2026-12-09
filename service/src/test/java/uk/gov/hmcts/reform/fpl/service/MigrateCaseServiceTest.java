@@ -403,10 +403,8 @@ class MigrateCaseServiceTest {
 
         private final String caseRole = "[SOLICITORA]";
 
-        private final Telephone phoneNumber = Telephone.builder()
-            .telephoneNumber("01234567890").build();
-        private final Telephone newPhoneNumber = Telephone.builder()
-            .telephoneNumber("09876543210").build();
+        private final Telephone phoneNumber = Telephone.builder().telephoneNumber("01234567890").build();
+        private final Telephone newPhoneNumber = Telephone.builder().telephoneNumber("09876543210").build();
 
         private final UUID respondentId = UUID.randomUUID();
         private final UUID unchangedRespondentId = UUID.randomUUID();
@@ -516,10 +514,8 @@ class MigrateCaseServiceTest {
                 .build();
 
             Map<String, List<Element<Respondent>>> result = underTest.updateRespondents1(caseData, newOrgName,
-                                                                            newOrgId, newAddress, "Test",
-                                                                            previousOrganisation.getOrganisationName(),
-                                                                            previousOrganisation.getOrganisationID(),
-                                                                            newPhoneNumber.getTelephoneNumber());
+                newOrgId, previousOrganisation.getOrganisationName(), previousOrganisation.getOrganisationID(),
+                newPhoneNumber.getTelephoneNumber(), "Test", newAddress);
 
             assertThat(result).containsEntry("respondents1", List.of(
                 element(respondentId, expectedRespondent),
@@ -536,7 +532,8 @@ class MigrateCaseServiceTest {
                 .build();
 
             Map<String, List<Element<Respondent>>> result = underTest.updateRespondents1(caseData, newOrgName,
-                newOrgId, null, null, orgName, orgId, null);
+                newOrgId, previousOrganisation.getOrganisationName(), previousOrganisation.getOrganisationID(),
+                null, null, null);
 
             assertThat(result).containsEntry("respondents1", List.of(
                 element(respondentId, expectedRespondent),
@@ -549,12 +546,12 @@ class MigrateCaseServiceTest {
             Respondent expectedRespondent = respondent.toBuilder()
                 .solicitor(respondent.getSolicitor().toBuilder()
                     .telephoneNumber(newPhoneNumber)
-                    .organisation(newOrganisation)
                     .build())
                 .build();
 
-            Map<String, List<Element<Respondent>>> result = underTest.updateRespondents1(caseData, newOrgName,
-                newOrgId, null, null, orgName, orgId, newPhoneNumber.getTelephoneNumber());
+            Map<String, List<Element<Respondent>>> result = underTest.updateRespondents1(caseData, null,
+                null, previousOrganisation.getOrganisationName(), previousOrganisation.getOrganisationID(),
+                newPhoneNumber.getTelephoneNumber(), null, null);
 
             assertThat(result).containsEntry("respondents1", List.of(
                 element(respondentId, expectedRespondent),
@@ -568,13 +565,11 @@ class MigrateCaseServiceTest {
                 .party(respondent.getParty().toBuilder()
                     .firstName("Test")
                     .build())
-                .solicitor(respondent.getSolicitor().toBuilder()
-                    .organisation(newOrganisation)
-                    .build())
                 .build();
 
-            Map<String, List<Element<Respondent>>> result = underTest.updateRespondents1(caseData, newOrgName,
-                newOrgId, null, "Test", orgName, orgId, null);
+            Map<String, List<Element<Respondent>>> result = underTest.updateRespondents1(caseData, null,
+                null, previousOrganisation.getOrganisationName(), previousOrganisation.getOrganisationID(),
+                null, "Test", null);
 
             assertThat(result).containsEntry("respondents1", List.of(
                 element(respondentId, expectedRespondent),
@@ -588,13 +583,11 @@ class MigrateCaseServiceTest {
                 .party(respondent.getParty().toBuilder()
                     .address(newAddress)
                     .build())
-                .solicitor(respondent.getSolicitor().toBuilder()
-                    .organisation(newOrganisation)
-                    .build())
                 .build();
 
-            Map<String, List<Element<Respondent>>> result = underTest.updateRespondents1(caseData, newOrgName,
-                newOrgId, newAddress, null, orgName, orgId, null);
+            Map<String, List<Element<Respondent>>> result = underTest.updateRespondents1(caseData, null,
+                null, previousOrganisation.getOrganisationName(), previousOrganisation.getOrganisationID(),
+                null, null, newAddress);
 
             assertThat(result).containsEntry("respondents1", List.of(
                 element(respondentId, expectedRespondent),
@@ -759,7 +752,7 @@ class MigrateCaseServiceTest {
     }
 
     @Nested
-    class UpdateLocalAuthorityName {
+    class UpdateLocalAuthority {
         private final String orgId1 = "ABCDEFG";
         private final String orgId2 = "TUVWXYZ";
         private final String orgId3 = "HIJKLM";
