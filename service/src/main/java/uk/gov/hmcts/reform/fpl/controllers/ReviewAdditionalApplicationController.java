@@ -12,6 +12,7 @@ import uk.gov.hmcts.reform.ccd.client.model.CallbackRequest;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.ccd.client.model.SubmittedCallbackResponse;
 import uk.gov.hmcts.reform.fpl.enums.ApproveAdditionalAppOptions;
+import uk.gov.hmcts.reform.fpl.events.cmo.ReviewCMOEvent;
 import uk.gov.hmcts.reform.fpl.exceptions.HearingOrdersBundleNotFoundException;
 import uk.gov.hmcts.reform.fpl.model.CaseData;
 import uk.gov.hmcts.reform.fpl.model.ReviewDecision;
@@ -203,9 +204,17 @@ public class ReviewAdditionalApplicationController extends CallbackController {
             caseDetails = coreCaseDataService.findCaseDetailsById(
                 oldCaseDetails.getId().toString());
 
-            reviewAdditionalApplicationService
-                .buildEventsToPublish(getCaseData(caseDetails), oldCaseData)
-                .forEach(this::publishEvent);
+            CaseData updatedCaseData = getCaseData(caseDetails);
+            List<ReviewCMOEvent> events =
+                reviewAdditionalApplicationService.buildEventsToPublish(updatedCaseData, oldCaseData);
+
+            log.info("C2 review notifications for case {}: ordersToBeSent={}, events={}",
+                oldCaseDetails.getId(),
+                updatedCaseData.getOrdersToBeSent() == null
+                    ? 0 : updatedCaseData.getOrdersToBeSent().size(),
+                events.size());
+
+            events.forEach(this::publishEvent);
         }
 
         CaseData caseData = getCaseData(caseDetails);
