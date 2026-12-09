@@ -82,7 +82,7 @@ class ReviewAdditionalApplicationControllerSubmittedTest extends AbstractCallbac
             .thenReturn(asCaseDetails(submittedCaseData));
 
 
-        when(coreCaseDataService.findCaseDetailsById(String.valueOf(CASE_ID)))
+        when(coreCaseDataService.findCaseDetailsByIdAsSystemUser(String.valueOf(CASE_ID)))
             .thenReturn(asCaseDetails(updatedCaseData));
 
         DraftOrdersApproved event =
@@ -96,7 +96,7 @@ class ReviewAdditionalApplicationControllerSubmittedTest extends AbstractCallbac
         postSubmittedEvent(submittedCaseData);
 
         verify(coreCaseDataService)
-            .findCaseDetailsById(String.valueOf(CASE_ID));
+            .findCaseDetailsByIdAsSystemUser(String.valueOf(CASE_ID));
         verify(reviewAdditionalApplicationService)
             .buildEventsToPublish(updatedCaseData, submittedCaseData);
         assertThat(applicationEvents.stream(DraftOrdersApproved.class).toList())

@@ -201,7 +201,7 @@ public class ReviewAdditionalApplicationController extends CallbackController {
                 oldCaseDetails.getId());
             caseDetails = oldCaseDetails;
         } else {
-            caseDetails = coreCaseDataService.findCaseDetailsById(
+            caseDetails = coreCaseDataService.findCaseDetailsByIdAsSystemUser(
                 oldCaseDetails.getId().toString());
 
             CaseData updatedCaseData = getCaseData(caseDetails);

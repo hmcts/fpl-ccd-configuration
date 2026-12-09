@@ -112,4 +112,11 @@ public class CoreCaseDataService {
 
         return coreCaseDataApi.searchCases(userToken, authTokenGenerator.generate(), caseType, query);
     }
+
+    public CaseDetails findCaseDetailsByIdAsSystemUser(final String caseId) {
+        return coreCaseDataApi.getCase(
+            systemUserService.getSysUserToken(),
+            authTokenGenerator.generate(),
+            caseId);
+    }
 }
