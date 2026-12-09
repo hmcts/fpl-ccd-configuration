@@ -200,6 +200,9 @@ public class ReviewAdditionalApplicationController extends CallbackController {
                 oldCaseDetails.getId());
             caseDetails = oldCaseDetails;
         } else {
+            caseDetails = coreCaseDataService.findCaseDetailsById(
+                oldCaseDetails.getId().toString());
+
             reviewAdditionalApplicationService
                 .buildEventsToPublish(getCaseData(caseDetails), oldCaseData)
                 .forEach(this::publishEvent);

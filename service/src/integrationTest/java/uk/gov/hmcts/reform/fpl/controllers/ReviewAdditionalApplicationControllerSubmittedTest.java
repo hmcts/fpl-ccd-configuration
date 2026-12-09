@@ -72,13 +72,17 @@ class ReviewAdditionalApplicationControllerSubmittedTest extends AbstractCallbac
     @Test
     void shouldPublishNotificationEventOnceAfterSuccessfulInternalUpdate() {
         final CaseData submittedCaseData = buildSubmittedCaseData();
-        CaseData updatedCaseData = CaseData.builder()
+        final CaseData updatedCaseData = CaseData.builder()
             .id(CASE_ID)
             .caseName("Updated case")
             .build();
 
         when(coreCaseDataService.performPostSubmitCallbackWithoutChange(
             CASE_ID, "internal-change-approve-add-apps"))
+            .thenReturn(asCaseDetails(submittedCaseData));
+
+
+        when(coreCaseDataService.findCaseDetailsById(String.valueOf(CASE_ID)))
             .thenReturn(asCaseDetails(updatedCaseData));
 
         DraftOrdersApproved event =
@@ -91,6 +95,8 @@ class ReviewAdditionalApplicationControllerSubmittedTest extends AbstractCallbac
 
         postSubmittedEvent(submittedCaseData);
 
+        verify(coreCaseDataService)
+            .findCaseDetailsById(String.valueOf(CASE_ID));
         verify(reviewAdditionalApplicationService)
             .buildEventsToPublish(updatedCaseData, submittedCaseData);
         assertThat(applicationEvents.stream(DraftOrdersApproved.class).toList())
