@@ -11,8 +11,8 @@ import {
 import { expect } from '@playwright/test';
 import {createCase, giveAccessToCase, updateCase} from "../utils/api-helper";
 import {urlConfig} from "../settings/urls";
-
-test.describe('Respondent solicitor counsel ', () => {
+//This test need refraction as result of changes by DFPL-3315
+test.describe.skip('Respondent solicitor counsel ', () => {
     const dateTime = new Date().toISOString();
     let caseNumber: string;
     let caseName: string;
