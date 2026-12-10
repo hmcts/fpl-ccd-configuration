@@ -2,7 +2,7 @@
 
 <br/>
 
-## Add application details
+## Application details
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
@@ -38,7 +38,7 @@
 
 <br/>
 
-## Add grounds for the application
+## Grounds for the application
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
@@ -84,7 +84,7 @@
 
 <br/>
 
-## Add information about the parties
+## Details of people involved
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
@@ -118,9 +118,19 @@
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterOthers'>Others to be given notice</a></div>
+
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
+
+<hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
+
 <br/>
 
-## Add court requirements
+## Court requirements
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
@@ -136,7 +146,7 @@
 
 <br/>
 
-## Add additional information
+## Additional information
 
 <div class='panel panel-border-wide govuk-!-font-size-16'>Only complete if relevant</div>
 
@@ -164,16 +174,6 @@
 
 <div class='govuk-grid-row'>
 
-<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterOthers'>Others to be given notice</a></div>
-
-<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
-
-</div>
-
-<hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
-
-<div class='govuk-grid-row'>
-
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/attendingHearing'>Court services</a></div>
 
 <div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
@@ -184,7 +184,7 @@
 
 <br/>
 
-## Send application
+## Review and submit application
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
@@ -192,7 +192,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a>Submit application</a></div>
 
-<div class='govuk-tag govuk-tag--grey' height='25px'>Cannot send yet</div>
+<div class='govuk-tag govuk-tag--grey' height='25px'>Cannot start yet</div>
 
 </div>
 

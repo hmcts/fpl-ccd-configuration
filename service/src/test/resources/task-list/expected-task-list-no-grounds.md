@@ -2,7 +2,7 @@
 
 <br/>
 
-## Add application details
+## Application details
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
@@ -10,7 +10,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/changeCaseName'>Change draft case name</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
@@ -30,7 +30,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/hearingNeeded'>Hearing urgency</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
@@ -46,7 +46,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/uploadDocuments'>Upload documents</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
@@ -56,7 +56,7 @@
 
 <br/>
 
-## Add information about the parties
+## Details of people involved
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
@@ -64,7 +64,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterApplicantDetailsLA'>Applicant's details</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
@@ -74,7 +74,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterChildren'>Child's details</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
@@ -90,17 +90,11 @@
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<br/>
-
-## Add court requirements
-
-<hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
-
 <div class='govuk-grid-row'>
 
-<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/otherProposal'>Allocation proposal</a></div>
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterOthers'>Others to be given notice</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
 
 </div>
 
@@ -108,7 +102,23 @@
 
 <br/>
 
-## Add additional information
+## Court requirements
+
+<hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
+
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/otherProposal'>Allocation proposal</a></div>
+
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
+
+</div>
+
+<hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
+
+<br/>
+
+## Additional information
 
 <div class='panel panel-border-wide govuk-!-font-size-16'>Only complete if relevant</div>
 
@@ -136,16 +146,6 @@
 
 <div class='govuk-grid-row'>
 
-<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterOthers'>Others to be given notice</a></div>
-
-<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
-
-</div>
-
-<hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
-
-<div class='govuk-grid-row'>
-
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/attendingHearing'>Court services</a></div>
 
 <div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
@@ -158,7 +158,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/languageSelection'>Welsh language requirements</a></div>
 
-<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>
+<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>
 
 </div>
 
@@ -166,7 +166,7 @@
 
 <br/>
 
-## Send application
+## Review and submit application
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
@@ -174,7 +174,7 @@
 
 <div class='govuk-grid-column-three-quarters'><a>Submit application</a></div>
 
-<div class='govuk-tag govuk-tag--grey' height='25px'>Cannot send yet</div>
+<div class='govuk-tag govuk-tag--grey' height='25px'>Cannot start yet</div>
 
 </div>
 

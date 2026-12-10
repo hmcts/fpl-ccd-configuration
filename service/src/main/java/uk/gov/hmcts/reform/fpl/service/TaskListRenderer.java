@@ -81,12 +81,12 @@ public class TaskListRenderer {
 
         tasksHints.ifPresent(tasksHintsMap -> tasksHintsMap.forEach((event, hint) -> tasks.get(event).withHint(hint)));
 
-        final TaskSection applicationDetails = newSection("Add application details")
+        final TaskSection applicationDetails = newSection("Application details")
             .withTask(tasks.get(CASE_NAME))
             .withTask(tasks.get(ORDERS_SOUGHT))
             .withTask(tasks.get(HEARING_URGENCY));
 
-        final TaskSection applicationGrounds = newSection("Add grounds for the application");
+        final TaskSection applicationGrounds = newSection("Grounds for the application");
 
         ofNullable(tasks.get(GROUNDS))
             .ifPresent(applicationGrounds::withTask);
@@ -100,22 +100,22 @@ public class TaskListRenderer {
             .map(task -> task.withHint("In emergency cases, you can send your application without this information"))
             .ifPresent(documents::withTask);
 
-        final TaskSection parties = newSection("Add information about the parties");
+        final TaskSection parties = newSection("Details of people involved");
         ofNullable(tasks.get(APPLICANT_DETAILS_LA)).ifPresent(parties::withTask);
         ofNullable(tasks.get(APPLICANT_DETAILS_THIRD_PARTY)).ifPresent(parties::withTask);
         ofNullable(tasks.get(CHILDREN)).ifPresent(parties::withTask);
         ofNullable(tasks.get(RESPONDENTS)).ifPresent(parties::withTask);
         ofNullable(tasks.get(RESPONDENTS_3RD_PARTY)).ifPresent(parties::withTask);
+        ofNullable(tasks.get(OTHERS)).ifPresent(parties::withTask);
 
-        final TaskSection courtRequirements = newSection("Add court requirements")
+        final TaskSection courtRequirements = newSection("Court requirements")
             .withTask(tasks.get(ALLOCATION_PROPOSAL));
         ofNullable(tasks.get(SELECT_COURT)).ifPresent(courtRequirements::withTask);
 
-        final TaskSection additionalInformation = newSection("Add additional information")
+        final TaskSection additionalInformation = newSection("Additional information")
             .withTask(tasks.get(C1_WITH_SUPPLEMENT))
             .withTask(tasks.get(OTHER_PROCEEDINGS))
             .withTask(tasks.get(INTERNATIONAL_ELEMENT))
-            .withTask(tasks.get(OTHERS))
             .withTask(tasks.get(COURT_SERVICES))
             .withInfo("Only complete if relevant");
 
@@ -123,7 +123,7 @@ public class TaskListRenderer {
             additionalInformation.withTask(tasks.get(LANGUAGE_REQUIREMENTS));
         }
 
-        final TaskSection sentApplication = newSection("Send application")
+        final TaskSection sentApplication = newSection("Review and submit application")
             .withTask(tasks.get(SUBMIT_APPLICATION));
 
         return Stream.of(applicationDetails,
@@ -161,11 +161,11 @@ public class TaskListRenderer {
         switch (task.getState()) {
             case NOT_AVAILABLE:
                 lines.add(taskListRenderElements.renderDisabledLink(task));
-                lines.add("<div class='govuk-tag govuk-tag--grey' height='25px'>Cannot send yet</div>");
+                lines.add("<div class='govuk-tag govuk-tag--grey' height='25px'>Cannot start yet</div>");
                 break;
             case COMPLETED_FINISHED, COMPLETED:
                 lines.add(taskListRenderElements.renderLink(task));
-                lines.add("<div class='govuk-tag govuk-tag--green' height='25px'>Finished</div>");
+                lines.add("<div class='govuk-tag govuk-tag--green' height='25px'>Completed</div>");
                 break;
             default:
                 lines.add(taskListRenderElements.renderLink(task));
