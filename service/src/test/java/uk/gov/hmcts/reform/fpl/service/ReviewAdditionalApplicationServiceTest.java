@@ -43,6 +43,7 @@ import uk.gov.hmcts.reform.fpl.events.cmo.DraftOrdersApproved;
 import uk.gov.hmcts.reform.fpl.events.cmo.DraftOrdersRejected;
 import uk.gov.hmcts.reform.fpl.events.cmo.ReviewCMOEvent;
 import uk.gov.hmcts.reform.fpl.service.cmo.DraftOrdersEventNotificationBuilder;
+import uk.gov.hmcts.reform.fpl.events.cmo.C2ApplicationListedAtNextHearingEvent;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -738,5 +739,67 @@ class ReviewAdditionalApplicationServiceTest {
             .supportingEvidenceBundle(c2ToBeReviewed.getSupportingEvidenceBundle())
             .uploadedDateTime(c2ToBeReviewed.getUploadedDateTime())
             .build();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void shouldBuildNextHearingEventForCorrectReviewedApplication(boolean confidential) {
+        final UUID draftOrderId = UUID.randomUUID();
+        final String applicationDate = "1 January 2026, 12:00pm";
+        final String orderTitle = "List at next hearing order";
+
+        final C2DocumentBundle c2Bundle = C2DocumentBundle.builder()
+            .uploadedDateTime(applicationDate)
+            .draftOrdersBundle(List.of(
+                element(draftOrderId, DraftOrder.builder().build())))
+            .build();
+
+        final AdditionalApplicationsBundle reviewedApplication =
+            AdditionalApplicationsBundle.builder()
+                .author("applicant@example.com")
+                .applicationReviewed(YES)
+                .c2DocumentBundle(confidential ? null : c2Bundle)
+                .c2DocumentBundleConfidential(confidential ? c2Bundle : null)
+                .build();
+
+        final C2AdditionalApplicationEventData reviewedC2 =
+            C2AdditionalApplicationEventData.builder()
+                .uploadedDateTime(applicationDate)
+                .build();
+
+        final CaseData updatedCaseData = CaseData.builder()
+            .additionalApplicationsBundle(List.of(
+                NEW_BUNDLE_1,
+                element(reviewedApplication)))
+            .build();
+
+        final CaseData oldCaseData = CaseData.builder()
+            .approveAdditionalAppRouter(ApproveAdditionalAppOptions.LIST)
+            .confirmApplicationReviewedEventData(
+                ConfirmApplicationReviewedEventData.builder()
+                    .reviewAdditionalAppDraftOrderId(draftOrderId.toString())
+                    .c2AdditionalApplicationToBeReview(reviewedC2)
+                    .build())
+            .build();
+
+        when(applicationListNextHearingOrderService
+            .getListAtNextHearingOrderTitle(applicationDate))
+            .thenReturn(orderTitle);
+
+        List<ReviewCMOEvent> events =
+            reviewAdditionalApplicationService.buildEventsToPublish(
+                updatedCaseData, oldCaseData);
+
+        assertThat(events).hasSize(1);
+        assertThat(events.getFirst())
+            .isInstanceOf(C2ApplicationListedAtNextHearingEvent.class);
+
+        C2ApplicationListedAtNextHearingEvent event =
+            (C2ApplicationListedAtNextHearingEvent) events.getFirst();
+
+        assertThat(event.getCaseData()).isEqualTo(updatedCaseData);
+        assertThat(event.getSelectedAdditionalApplicationBundle())
+            .isEqualTo(reviewedApplication);
+        assertThat(event.getOrderTitle()).isEqualTo(orderTitle);
     }
 }

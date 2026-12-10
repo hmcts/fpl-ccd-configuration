@@ -7,6 +7,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
+import uk.gov.hmcts.reform.fpl.events.cmo.C2ApplicationListedAtNextHearingEvent;
 import uk.gov.hmcts.reform.fpl.events.cmo.DraftOrdersApproved;
 import uk.gov.hmcts.reform.fpl.handlers.cmo.DraftOrdersApprovedEventHandler;
 import uk.gov.hmcts.reform.fpl.model.CaseData;
@@ -30,6 +31,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.gov.hmcts.reform.fpl.enums.ApproveAdditionalAppOptions.APPROVE_APPLICATION_AND_ORDER;
 import static uk.gov.hmcts.reform.fpl.enums.YesNo.NO;
+import static uk.gov.hmcts.reform.fpl.enums.ApproveAdditionalAppOptions.LIST;
 
 @WebMvcTest(ReviewAdditionalApplicationController.class)
 @OverrideAutoConfiguration(enabled = true)
@@ -113,10 +115,51 @@ class ReviewAdditionalApplicationControllerSubmittedTest extends AbstractCallbac
 
         postSubmittedEvent(buildSubmittedCaseData());
 
-        verify(reviewAdditionalApplicationService, never())
-            .buildEventsToPublish(any(), any());
-        assertThat(applicationEvents.stream(DraftOrdersApproved.class).count())
-            .isZero();
+        verify(coreCaseDataService, never())
+            .findCaseDetailsByIdAsSystemUser(any());
+
+        assertThat(applicationEvents.stream(C2ApplicationListedAtNextHearingEvent.class)
+            .count()).isZero();
+    }
+
+    @Test
+    void shouldPublishNextHearingEventOnceAfterSuccessfulInternalUpdate() {
+        final CaseData submittedCaseData = buildSubmittedCaseData().toBuilder()
+            .approveAdditionalAppRouter(LIST)
+            .build();
+
+        final CaseData updatedCaseData = CaseData.builder()
+            .id(CASE_ID)
+            .caseName("Updated case")
+            .build();
+
+        when(coreCaseDataService.performPostSubmitCallbackWithoutChange(
+            CASE_ID, "internal-change-approve-add-apps"))
+            .thenReturn(asCaseDetails(submittedCaseData));
+
+        when(coreCaseDataService.findCaseDetailsByIdAsSystemUser(String.valueOf(CASE_ID)))
+            .thenReturn(asCaseDetails(updatedCaseData));
+
+        final C2ApplicationListedAtNextHearingEvent event =
+            C2ApplicationListedAtNextHearingEvent.builder()
+                .caseData(updatedCaseData)
+                .orderTitle("Next hearing test order")
+                .build();
+
+        when(reviewAdditionalApplicationService.buildEventsToPublish(any(), any()))
+            .thenReturn(List.of(event));
+
+        stubConfirmationMessage();
+
+        postSubmittedEvent(submittedCaseData);
+
+        verify(coreCaseDataService)
+            .findCaseDetailsByIdAsSystemUser(String.valueOf(CASE_ID));
+        verify(reviewAdditionalApplicationService)
+            .buildEventsToPublish(updatedCaseData, submittedCaseData);
+
+        assertThat(applicationEvents.stream(C2ApplicationListedAtNextHearingEvent.class)
+            .toList()).containsExactly(event);
     }
 
     private CaseData buildSubmittedCaseData() {

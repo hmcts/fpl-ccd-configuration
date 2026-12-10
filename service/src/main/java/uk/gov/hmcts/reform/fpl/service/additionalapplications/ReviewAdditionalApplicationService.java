@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.fpl.enums.ApproveAdditionalAppOptions;
 import uk.gov.hmcts.reform.fpl.enums.CMOStatus;
+import uk.gov.hmcts.reform.fpl.events.cmo.C2ApplicationListedAtNextHearingEvent;
 import uk.gov.hmcts.reform.fpl.events.cmo.C2ApplicationRejectedEvent;
 import uk.gov.hmcts.reform.fpl.events.cmo.ReviewCMOEvent;
 import uk.gov.hmcts.reform.fpl.exceptions.HearingOrdersBundleNotFoundException;
@@ -335,7 +336,8 @@ public class ReviewAdditionalApplicationService {
             return draftOrdersEventNotificationBuilder.buildEventsToPublish(caseData);
         }
 
-        if (!ApproveAdditionalAppOptions.REFUSE.equals(selectedOption)) {
+        if (!ApproveAdditionalAppOptions.REFUSE.equals(selectedOption)
+            && !ApproveAdditionalAppOptions.LIST.equals(selectedOption)) {
             return List.of();
         }
 
@@ -355,6 +357,18 @@ public class ReviewAdditionalApplicationService {
             .findFirst()
             .orElseThrow(() -> new IllegalStateException(
                 "No C2 application found for draft order " + draftOrderId));
+
+        if (ApproveAdditionalAppOptions.LIST.equals(selectedOption)) {
+            C2DocumentBundle listedC2Bundle =
+                oldEventData.getC2AdditionalApplicationToBeReview();
+
+            return List.of(C2ApplicationListedAtNextHearingEvent.builder()
+                .caseData(caseData)
+                .selectedAdditionalApplicationBundle(selectedBundle)
+                .orderTitle(applicationListNextHearingOrderService
+                    .getListAtNextHearingOrderTitle(listedC2Bundle.getUploadedDateTime()))
+                .build());
+        }
 
         C2DocumentBundle refusedC2Bundle = oldEventData.getC2AdditionalApplicationToBeReview();
 
