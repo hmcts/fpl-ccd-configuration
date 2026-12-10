@@ -657,11 +657,11 @@ class MigrateCaseServiceTest {
 
         private final Element<Respondent> respondentElement = element(respondentId, respondent);
 
-        private final C2DocumentBundle c2Bundle = C2DocumentBundle.builder().respondents(List.of(respondentElement)).build();
+        private final C2DocumentBundle c2Bundle = C2DocumentBundle.builder()
+            .respondents(List.of(respondentElement)).build();
 
-        private final Element<AdditionalApplicationsBundle> bundle = element(bundleId, AdditionalApplicationsBundle.builder()
-            .c2DocumentBundle(c2Bundle)
-            .build());
+        private final Element<AdditionalApplicationsBundle> bundle = element(bundleId,
+            AdditionalApplicationsBundle.builder().c2DocumentBundle(c2Bundle).build());
 
         private final CaseData caseData = CaseData.builder()
             .id(1L)
