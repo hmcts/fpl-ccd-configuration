@@ -480,7 +480,11 @@ withPipeline(type, product, component) {
       // For Preview the setup is performed before the smoke test since the environment could be not bootstrapped yet (if the first build or removed the PR helm release)
       echo "CCD definition upload for environment: ${env.ENV}"
       setupShutteringSecret()
-      withSubscription(env.ENV != 'prod' ? 'nonprod' : 'prod') {
+
+      def subscription = env.ENV == 'prod' ? 'prod' :
+        (['ithc', 'perftest'].contains(env.ENV) ? 'qa' : 'nonprod')
+
+      withSubscription(subscription) {
         withTeamSecrets(pipelineConf, env.ENV) {
           archiveCoreCaseDataDefinitions(env.ENV)
           uploadCoreCaseDataDefinitions(env.ENV, env.USE_SHUTTERED_CASE_DEF)
