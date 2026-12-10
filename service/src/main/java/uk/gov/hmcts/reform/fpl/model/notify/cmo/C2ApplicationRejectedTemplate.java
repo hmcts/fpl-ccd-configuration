@@ -11,4 +11,5 @@ public class C2ApplicationRejectedTemplate implements NotifyData {
     private final String subjectLineWithHearingDate;
     private final String caseUrl;
     private final String orderList;
+    private final String digitalPreference;
 }
