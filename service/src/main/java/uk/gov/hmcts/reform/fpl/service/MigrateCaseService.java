@@ -8,6 +8,7 @@ import org.apache.commons.codec.binary.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
+import uk.gov.hmcts.reform.fpl.model.Address;
 import uk.gov.hmcts.reform.ccd.model.CaseLocation;
 import uk.gov.hmcts.reform.ccd.model.Organisation;
 import uk.gov.hmcts.reform.ccd.model.OrganisationPolicy;
@@ -40,6 +41,7 @@ import uk.gov.hmcts.reform.fpl.model.Proceeding;
 import uk.gov.hmcts.reform.fpl.model.Recipients;
 import uk.gov.hmcts.reform.fpl.model.Respondent;
 import uk.gov.hmcts.reform.fpl.model.RespondentLocalAuthority;
+import uk.gov.hmcts.reform.fpl.model.RespondentParty;
 import uk.gov.hmcts.reform.fpl.model.RespondentSolicitor;
 import uk.gov.hmcts.reform.fpl.model.SentDocuments;
 import uk.gov.hmcts.reform.fpl.model.SkeletonArgument;
@@ -49,6 +51,7 @@ import uk.gov.hmcts.reform.fpl.model.common.C2DocumentBundle;
 import uk.gov.hmcts.reform.fpl.model.common.DocumentBundle;
 import uk.gov.hmcts.reform.fpl.model.common.Element;
 import uk.gov.hmcts.reform.fpl.model.common.SubmittedC1WithSupplementBundle;
+import uk.gov.hmcts.reform.fpl.model.common.Telephone;
 import uk.gov.hmcts.reform.fpl.model.judicialmessage.JudicialMessage;
 import uk.gov.hmcts.reform.fpl.model.order.DraftOrder;
 import uk.gov.hmcts.reform.fpl.model.order.HearingOrder;
@@ -56,6 +59,7 @@ import uk.gov.hmcts.reform.fpl.model.order.HearingOrdersBundle;
 import uk.gov.hmcts.reform.fpl.model.order.Order;
 import uk.gov.hmcts.reform.fpl.model.order.generated.GeneratedOrder;
 import uk.gov.hmcts.reform.fpl.utils.ElementUtils;
+import uk.gov.hmcts.reform.rd.model.ContactInformation;
 import uk.gov.hmcts.reform.rd.model.JudicialUserProfile;
 
 import java.time.LocalDate;
@@ -1134,40 +1138,137 @@ public class MigrateCaseService {
             .build());
     }
 
-    public Map<String, List<Element<Respondent>>> updateRespondents(CaseData caseData, String orgName,
-                                                                    String newOrgName, String orgId, String newOrgId) {
+    // Mandatory parameters are caseData, orgName, orgId + whatever needs adding to caseData
+    // The rest can be passed as null if they don't need to be updated
+    public Map<String, List<Element<Respondent>>> updateRespondents1(CaseData caseData, String newOrgName,
+                                                                     String newOrgId, String orgName, String orgId,
+                                                                     String solicitorPhone, String partyFirstName,
+                                                                     Address partyAddress) {
         List<Element<Respondent>> respondents = caseData.getRespondents1();
+        Element<Respondent> respondentToUpdate = findRespondentToUpdate(respondents, orgName, orgId);
+
+        Element<Respondent> updatedRespondent = updateRespondentSolicitorOrganisation(
+            respondentToUpdate, newOrgName, newOrgId
+        );
+        updatedRespondent = updateRespondentSolicitorTelephoneNumber(updatedRespondent, solicitorPhone);
+        updatedRespondent = updateRespondentPartyFirstName(updatedRespondent, partyFirstName);
+        updatedRespondent = updateRespondentPartyAddress(updatedRespondent, partyAddress);
+
+        int respondentIndex = respondents.indexOf(respondentToUpdate);
         List<Element<Respondent>> updatedRespondents = new ArrayList<>(respondents);
+        updatedRespondents.set(respondentIndex, updatedRespondent);
 
-        Element<Respondent> respondentToUpdate = respondents.stream()
-            .filter(r -> {
-                RespondentSolicitor solicitor = r.getValue().getSolicitor();
-                Organisation organisation = solicitor == null ? null : solicitor.getOrganisation();
-
-                return organisation != null
-                    && orgId.equals(organisation.getOrganisationID())
-                    && orgName.equals(organisation.getOrganisationName());
-            })
-            .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException(format("Fail to find respondents with org {}", orgId)));
-
-        int index = updatedRespondents.indexOf(respondentToUpdate);
-        Respondent respondentToUpdateValue = respondentToUpdate.getValue();
-        RespondentSolicitor respondentSolicitor = respondentToUpdateValue.getSolicitor();
-
-        Element<Respondent> updatedRespondentElement = respondentToUpdate.toBuilder()
-            .value(respondentToUpdateValue.toBuilder()
-                .solicitor(respondentSolicitor.toBuilder()
-                    .organisation(createNewOrganisation(newOrgId, newOrgName))
-                    .build())
-                .build())
-            .build();
-
-        updatedRespondents.set(index, updatedRespondentElement);
         return Map.of("respondents1", updatedRespondents);
     }
 
-    public Map<String, RespondentLocalAuthority> updateRespondentLA(CaseData caseData, String newOrgName,
+    private Element<Respondent> findRespondentToUpdate(List<Element<Respondent>> respondents,
+                                                       String orgName,
+                                                       String orgId) {
+        return respondents.stream()
+            .filter(element -> {
+                RespondentSolicitor solicitor = element.getValue().getSolicitor();
+                Organisation organisation = solicitor == null ? null : solicitor.getOrganisation();
+
+                return organisation != null
+                    && Objects.equals(orgId, organisation.getOrganisationID())
+                    && Objects.equals(orgName, organisation.getOrganisationName());
+            })
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException(
+                format("Fail to find respondents with orgId %s or orgName %s", orgId, orgName)
+            ));
+    }
+
+    private Element<Respondent> updateRespondentSolicitorOrganisation(Element<Respondent> respondentElement,
+                                                                      String newOrgName,
+                                                                      String newOrgId) {
+
+        Respondent respondent = respondentElement.getValue();
+        Organisation newOrg = createNewOrganisation(
+            newOrgId == null ? respondent.getSolicitor().getOrganisation().getOrganisationID() : newOrgId,
+            newOrgName == null ?  respondent.getSolicitor().getOrganisation().getOrganisationName() : newOrgName
+        );
+        RespondentSolicitor newSolicitor = respondent.getSolicitor().toBuilder().organisation(newOrg).build();
+
+        return respondentElement.toBuilder()
+            .value(respondent.toBuilder().solicitor(newSolicitor).build())
+            .build();
+    }
+
+    private Element<Respondent> updateRespondentSolicitorTelephoneNumber(Element<Respondent> respondentElement,
+                                                                         String solicitorPhone) {
+        if (solicitorPhone == null) {
+            return respondentElement;
+        }
+
+        Respondent respondent = respondentElement.getValue();
+        RespondentSolicitor solicitor = respondent.getSolicitor();
+        Telephone currentTelephone = solicitor.getTelephoneNumber();
+
+        Telephone newTelephone = currentTelephone == null
+            ? Telephone.builder().telephoneNumber(solicitorPhone).build()
+            : currentTelephone.toBuilder().telephoneNumber(solicitorPhone).build();
+
+        RespondentSolicitor newSolicitor = respondent.getSolicitor().toBuilder().telephoneNumber(newTelephone).build();
+
+        return respondentElement.toBuilder()
+            .value(respondent.toBuilder().solicitor(newSolicitor).build())
+            .build();
+    }
+
+    private Element<Respondent> updateRespondentPartyFirstName(Element<Respondent> respondentElement,
+                                                               String partyFirstName) {
+        if (partyFirstName == null) {
+            return respondentElement;
+        }
+
+        Respondent respondent = respondentElement.getValue();
+        RespondentParty newParty = respondent.getParty().toBuilder().firstName(partyFirstName).build();
+
+        return respondentElement.toBuilder()
+            .value(respondent.toBuilder().party(newParty).build())
+            .build();
+    }
+
+    private Element<Respondent> updateRespondentPartyAddress(Element<Respondent> respondentElement,
+                                                             Address partyAddress) {
+        if (partyAddress == null) {
+            return respondentElement;
+        }
+
+        Respondent respondent = respondentElement.getValue();
+        RespondentParty newParty = respondent.getParty().toBuilder().address(partyAddress).build();
+
+        return respondentElement.toBuilder().value(respondent.toBuilder().party(newParty).build())
+            .build();
+    }
+
+    public Map<String, RespondentLocalAuthority> updateRespondentLAAddress(CaseData caseData, String newOrgId) {
+        RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
+
+        Optional<Address> newAddress = organisationService.findOrganisation(newOrgId)
+            .flatMap(org -> Optional.ofNullable(org.getContactInformation())
+                .flatMap(contact -> contact.stream().findFirst()))
+            .map(ContactInformation::toAddress);
+
+        RespondentLocalAuthority updatedRespondentLA = respondentLA.toBuilder()
+            .address(newAddress.orElse(respondentLA.getAddress()))
+            .build();
+
+        return Map.of("respondentLocalAuthority", updatedRespondentLA);
+    }
+
+    public Map<String, RespondentLocalAuthority> updateRespondentLAPhoneNumber(CaseData caseData, String phone) {
+        RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
+
+        RespondentLocalAuthority updatedRespondentLA = respondentLA.toBuilder()
+            .phoneNumber(phone)
+            .build();
+
+        return Map.of("respondentLocalAuthority", updatedRespondentLA);
+    }
+
+    public Map<String, RespondentLocalAuthority> updateRespondentLAOrg(CaseData caseData, String newOrgName,
                                                                     String newOrgId) {
         RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
 
@@ -1178,61 +1279,76 @@ public class MigrateCaseService {
         return Map.of("respondentLocalAuthority", updatedRespondentLA);
     }
 
-    public Map<String, List<Element<AdditionalApplicationsBundle>>> updateAdditionalApplications(CaseData caseData,
-                                                                                                 String newOrgName,
-                                                                                                 String orgName,
-                                                                                                 String newOrgId,
-                                                                                                 String orgId,
-                                                                                                 List<UUID> bundleIds) {
-        List<Element<AdditionalApplicationsBundle>> updatedBundle =
+    public Map<String, List<Element<AdditionalApplicationsBundle>>> updateAdditionalApplications(
+        CaseData caseData, List<UUID> bundleIds, String newOrgName, String newOrgId, Address partyAddress,
+        String partyFirstName, String orgName, String orgId, String solicitorPhone) {
+
+        Set<UUID> bundleIdsToUpdate = new HashSet<>(bundleIds);
+
+        List<Element<AdditionalApplicationsBundle>> updatedBundles =
             caseData.getAdditionalApplicationsBundle().stream()
-                .map(b -> {
-                    if (!bundleIds.contains(b.getId())) {
-                        return b;
-                    }
-
-                    AdditionalApplicationsBundle bundle = b.getValue();
-                    C2DocumentBundle c2Bundle = bundle.getC2DocumentBundle();
-
-                    if (c2Bundle == null || c2Bundle.getRespondents() == null) {
-                        return b;
-                    }
-
-                    List<Element<Respondent>> updatedRespondents = c2Bundle.getRespondents().stream()
-                        .map(r -> {
-                            Respondent respondent = r.getValue();
-                            RespondentSolicitor solicitor = respondent.getSolicitor();
-                            Organisation organisation = solicitor == null ? null : solicitor.getOrganisation();
-
-                            if (organisation == null
-                                || !Objects.equals(orgId, organisation.getOrganisationID())
-                                || !Objects.equals(orgName, organisation.getOrganisationName())) {
-                                return r;
-                            }
-
-                            return r.toBuilder()
-                                .value(respondent.toBuilder()
-                                    .solicitor(solicitor.toBuilder()
-                                        .organisation(createNewOrganisation(newOrgId, newOrgName))
-                                        .build())
-                                    .build())
-                                .build();
-                        })
-                        .toList();
-
-                    C2DocumentBundle updatedC2Bundle = c2Bundle.toBuilder()
-                        .respondents(updatedRespondents)
-                        .build();
-
-                    return b.toBuilder()
-                        .value(bundle.toBuilder()
-                            .c2DocumentBundle(updatedC2Bundle)
-                            .build())
-                        .build();
-                })
+                .map(bundle -> updateAdditionalApplicationBundle(
+                    bundle, bundleIdsToUpdate, newOrgName, newOrgId, partyAddress,
+                    partyFirstName, orgName, orgId, solicitorPhone
+                ))
                 .toList();
 
-        return Map.of("additionalApplicationsBundle", updatedBundle);
+        return Map.of("additionalApplicationsBundle", updatedBundles);
+    }
+
+    private Element<AdditionalApplicationsBundle> updateAdditionalApplicationBundle(
+        Element<AdditionalApplicationsBundle> bundleElement, Set<UUID> bundleIdsToUpdate, String newOrgName,
+        String newOrgId, Address partyAddress, String partyFirstName, String orgName, String orgId,
+        String solicitorPhone) {
+
+        if (!bundleIdsToUpdate.contains(bundleElement.getId())) {
+            return bundleElement;
+        }
+
+        AdditionalApplicationsBundle bundle = bundleElement.getValue();
+        C2DocumentBundle c2Bundle = bundle.getC2DocumentBundle();
+
+        if (c2Bundle == null || c2Bundle.getRespondents() == null) {
+            return bundleElement;
+        }
+
+        List<Element<Respondent>> updatedRespondents = c2Bundle.getRespondents().stream()
+            .map(respondent -> updateAdditionalApplicationRespondent(
+                respondent, newOrgName, newOrgId, partyAddress, partyFirstName, orgName, orgId, solicitorPhone
+            ))
+            .toList();
+
+        C2DocumentBundle updatedC2Bundle = c2Bundle.toBuilder().respondents(updatedRespondents).build();
+
+        return bundleElement.toBuilder().value(bundle.toBuilder().c2DocumentBundle(updatedC2Bundle).build())
+            .build();
+    }
+
+    private Element<Respondent> updateAdditionalApplicationRespondent(
+        Element<Respondent> respondentElement, String newOrgName, String newOrgId, Address partyAddress,
+        String partyFirstName, String orgName, String orgId, String solicitorPhone) {
+
+        if (!findAdditionalApplicationRespondentsToUpdate(respondentElement.getValue(), orgName, orgId)) {
+            return respondentElement;
+        }
+
+        Element<Respondent> updatedRespondent =
+            updateRespondentSolicitorOrganisation(respondentElement, newOrgName, newOrgId);
+        updatedRespondent = updateRespondentSolicitorTelephoneNumber(updatedRespondent, solicitorPhone);
+        updatedRespondent = updateRespondentPartyFirstName(updatedRespondent, partyFirstName);
+        updatedRespondent = updateRespondentPartyAddress(updatedRespondent, partyAddress);
+
+        return updatedRespondent;
+    }
+
+    private boolean findAdditionalApplicationRespondentsToUpdate(Respondent respondent, String orgName, String orgId) {
+
+        RespondentSolicitor solicitor = respondent.getSolicitor();
+        Organisation organisation = solicitor == null ? null : solicitor.getOrganisation();
+
+        return organisation != null
+            && Objects.equals(orgId, organisation.getOrganisationID())
+            && Objects.equals(orgName, organisation.getOrganisationName());
     }
 
     public  Map<String, Object> removeApplicantEmailAndStopNotifyingTheirColleagues(CaseData caseData,

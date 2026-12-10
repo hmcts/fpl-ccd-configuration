@@ -11,10 +11,11 @@ import uk.gov.hmcts.reform.ccd.client.model.AboutToStartOrSubmitCallbackResponse
 import uk.gov.hmcts.reform.ccd.client.model.CallbackRequest;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.fpl.controllers.CallbackController;
+import uk.gov.hmcts.reform.fpl.model.Address;
 import uk.gov.hmcts.reform.fpl.model.CaseData;
-import uk.gov.hmcts.reform.fpl.service.CaseAccessService;
 import uk.gov.hmcts.reform.fpl.service.MigrateCaseService;
 
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.UUID;
@@ -27,12 +28,10 @@ import java.util.function.Consumer;
 public class MigrateCaseController extends CallbackController {
     public static final String MIGRATION_ID_KEY = "migrationId";
     private final MigrateCaseService migrateCaseService;
-    private final CaseAccessService caseAccessService;
 
     private final Map<String, Consumer<CaseDetails>> migrations = Map.of(
         "DFPL-log", this::runLog,
-        "DFPL-3401", this::run3401,
-        "DFPL-3445", this::run3445
+        "DFPL-3446", this::run3446
     );
 
     @PostMapping("/about-to-submit")
@@ -59,30 +58,40 @@ public class MigrateCaseController extends CallbackController {
         log.info("Logging migration on case {}", caseDetails.getId());
     }
 
-    private void run3401(CaseDetails caseDetails) {
-        final String migrationId = "DFPL-3401";
-        final long expectedCaseId = 1769535489419568L;
+    private void run3446(CaseDetails caseDetails) {
+        final String migrationId = "DFPL-3446";
+        final long expectedCaseId = 1786344359333937L;
+
+        final String newOrgName = "Reading Borough Council";
+        final String newOrgId = "R3RPZ2J";
+        final String orgName = "Wokingham Borough Council";
+        final String orgId = "MN0TEYI";
+        final String solicitorPhone = "0118 937 3787";
+        final String partyFirstName = "Reading Borough Council";
+        final Address partyAddress = Address.builder()
+            .addressLine1("Civic Offices")
+            .addressLine2("19 Bridge Street")
+            .addressLine3("Saffron Central Square")
+            .postTown("Reading")
+            .postcode("RG1 2LU").build();
+        final List<UUID> bundleIds = List.of(UUID.fromString("03b95606-2385-4be4-a223-0e16b5dd6bb9"),
+            UUID.fromString("a06d0125-b074-4189-8414-5f9e6d7f0d43"));
 
         migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
 
         final CaseData caseData = getCaseData(caseDetails);
-        caseDetails.getData().putAll(migrateCaseService.removeCaseNotes(
-            caseData,
-            migrationId,
-            UUID.fromString("7a619586-1829-4044-ab67-ac8c02faac33")
-        ));
+
+        caseDetails.getData().putAll(migrateCaseService.updateCaseLocalAuthority(newOrgName,
+            "RCC"));
+        caseDetails.getData().putAll(migrateCaseService.updateRespondents1(caseData, newOrgName, newOrgId, orgName,
+            orgId, solicitorPhone, partyFirstName, partyAddress));
+        caseDetails.getData().putAll(migrateCaseService.updateRespondentPolicy(caseData,
+            newOrgId, "SOLICITORA", 0));
+        caseDetails.getData().putAll(migrateCaseService.updateRespondentLAAddress(caseData, newOrgId));
+        caseDetails.getData().putAll(migrateCaseService.updateRespondentLAPhoneNumber(caseData, solicitorPhone));
+        caseDetails.getData().putAll(migrateCaseService.updateRespondentLAOrg(caseData, newOrgName, newOrgId));
+        caseDetails.getData().putAll(migrateCaseService.updateAdditionalApplications(caseData, bundleIds, newOrgName,
+            newOrgId, partyAddress, partyFirstName, orgName, orgId, solicitorPhone));
     }
-
-    private void run3445(CaseDetails caseDetails) {
-        final String migrationId = "DFPL-3445";
-        final long expectedCaseId = 1791895679036198L;
-
-        migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
-
-        final CaseData caseData = getCaseData(caseDetails);
-        caseDetails.getData().putAll(migrateCaseService.updateOutsourcingPolicy(caseData,
-            "CPYYWBZ", "EPSMANAGING"));
-    }
-
 }
 
