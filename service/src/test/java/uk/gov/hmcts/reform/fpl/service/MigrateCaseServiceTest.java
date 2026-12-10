@@ -414,11 +414,6 @@ class MigrateCaseServiceTest {
             .addressLine2("Pinnacle Apartments")
             .addressLine3("Saffron Central Square")
             .postcode("CRO 2GE").build();
-        private final Address oldAddress = Address.builder()
-            .addressLine1("Line 1")
-            .addressLine2("Line 2")
-            .addressLine3("Line 3")
-            .postcode("EC1A 1AA").build();
 
         private int policyIndex = 0;
 
@@ -596,18 +591,6 @@ class MigrateCaseServiceTest {
         }
 
         @Test
-        void updateRespondentLAName() {
-            RespondentLocalAuthority expectedRespondentLA = respondentLA.toBuilder()
-                .name(newOrgName)
-                .build();
-
-            Map<String, RespondentLocalAuthority> result =
-                underTest.updateRespondentLAName(caseData, newOrgName);
-
-            assertThat(result).containsEntry("respondentLocalAuthority", expectedRespondentLA);
-        }
-
-        @Test
         void updateRespondentLAAddress() {
             RespondentLocalAuthority expectedRespondentLA = respondentLA.toBuilder()
                 .address(newAddress)
@@ -642,113 +625,153 @@ class MigrateCaseServiceTest {
 
             assertThat(result).containsEntry("respondentLocalAuthority", expectedRespondentLA);
         }
+    }
+
+    @Nested
+    class UpdateAdditionalApplicationsBundle {
+        private final UUID respondentId = UUID.randomUUID();
+        private final UUID bundleId = UUID.randomUUID();
+        private final List<UUID> bundleIds = List.of(bundleId);
+        private final Address oldAddress = Address.builder()
+            .addressLine1("Line 1")
+            .addressLine2("Line 2")
+            .addressLine3("Line 3")
+            .postcode("EC1A 1AA").build();
+        private final Address newAddress = Address.builder()
+            .addressLine1("Flat 1001")
+            .addressLine2("Pinnacle Apartments")
+            .addressLine3("Saffron Central Square")
+            .postcode("CRO 2GE").build();
+        private final Organisation oldOrg = Organisation.builder()
+            .organisationID("ABCDEFG")
+            .organisationName("Old Org Name")
+            .build();
+        private final String newOrgName = "New Org Name";
+        private final String newOrgId = "HIJKLMN";
+        private final Telephone oldPhone = Telephone.builder().telephoneNumber("01234567890").build();
+
+        Respondent respondent = Respondent.builder()
+            .party(RespondentParty.builder().firstName("First").address(oldAddress).build())
+            .solicitor(RespondentSolicitor.builder().organisation(oldOrg).telephoneNumber(oldPhone).build())
+            .build();
+
+        private final Element<Respondent> respondentElement = element(respondentId, respondent);
+
+        private final C2DocumentBundle c2Bundle = C2DocumentBundle.builder().respondents(List.of(respondentElement)).build();
+
+        private final Element<AdditionalApplicationsBundle> bundle = element(bundleId, AdditionalApplicationsBundle.builder()
+            .c2DocumentBundle(c2Bundle)
+            .build());
+
+        private final CaseData caseData = CaseData.builder()
+            .id(1L)
+            .additionalApplicationsBundle(List.of(bundle))
+            .build();
 
         @Test
-        void updateAdditionalApplications() {
-            UUID bundleId = UUID.randomUUID();
-            UUID bundleWithoutC2Id = UUID.randomUUID();
-            UUID bundleId2 = UUID.randomUUID();
-            UUID changedRespondentId = UUID.randomUUID();
-            UUID respondentWithoutSolicitorId = UUID.randomUUID();
-            UUID respondentWithoutOrganisationId = UUID.randomUUID();
-            UUID respondentAlreadyUpdatedId = UUID.randomUUID();
-            List<UUID> bundleIds = List.of(bundleId, bundleWithoutC2Id, bundleId2);
+        void updateAdditionalApplicationsRespondents() {
+            Organisation newOrg = Organisation.builder().organisationName(newOrgName).organisationID(newOrgId).build();
+            Telephone newPhone = Telephone.builder().telephoneNumber("09876543210").build();
 
-            Respondent changedRespondent = Respondent.builder()
-                .party(RespondentParty.builder()
-                    .firstName("Test1")
-                    .address(oldAddress)
+            Element<Respondent> expectedRespondent = element(respondentId, respondent.toBuilder()
+                .party(respondent.getParty().toBuilder()
+                    .firstName(newOrgName)
+                    .address(newAddress)
                     .build())
-                .solicitor(RespondentSolicitor.builder()
-                    .email("solicitor@example.com")
-                    .organisation(previousOrganisation)
-                    .telephoneNumber(phoneNumber)
+                .solicitor(respondent.getSolicitor().toBuilder()
+                    .organisation(newOrg)
+                    .telephoneNumber(newPhone)
                     .build())
-                .build();
-            Respondent respondentWithoutSolicitor = Respondent.builder()
-                .party(RespondentParty.builder().firstName("Test2").build())
-                .build();
-            Respondent respondentWithoutOrganisation = Respondent.builder()
-                .party(RespondentParty.builder().firstName("Test3").build())
-                .solicitor(RespondentSolicitor.builder().build())
-                .build();
-            Respondent respondentAlreadyUpdated = Respondent.builder()
-                .party(RespondentParty.builder().firstName("Test4").build())
-                .solicitor(RespondentSolicitor.builder()
-                    .organisation(newOrganisation)
-                    .build())
-                .build();
+                .build());
 
-            Element<Respondent> changedRespondentElement = element(changedRespondentId, changedRespondent);
-            Element<Respondent> respondentWithoutSolicitorElement =
-                element(respondentWithoutSolicitorId, respondentWithoutSolicitor);
-            Element<Respondent> respondentWithoutOrganisationElement =
-                element(respondentWithoutOrganisationId, respondentWithoutOrganisation);
-            Element<Respondent> respondentAlreadyUpdatedElement =
-                element(respondentAlreadyUpdatedId, respondentAlreadyUpdated);
+            Element<AdditionalApplicationsBundle> expectedBundle = element(bundleId, bundle.getValue().toBuilder()
+                .c2DocumentBundle(c2Bundle.toBuilder().respondents(List.of(expectedRespondent)).build())
+                .build());
 
-            C2DocumentBundle c2Bundle = C2DocumentBundle.builder()
-                .respondents(List.of(
-                    changedRespondentElement,
-                    respondentWithoutSolicitorElement,
-                    respondentWithoutOrganisationElement,
-                    respondentAlreadyUpdatedElement
-                ))
-                .build();
+            Map<String, List<Element<AdditionalApplicationsBundle>>> result =
+                underTest.updateAdditionalApplications(caseData, bundleIds, newOrgName, newOrgId,
+                    newAddress, newOrgName, "Old Org Name", "ABCDEFG", "09876543210");
 
-            Element<AdditionalApplicationsBundle> bundle = element(bundleId,
-                AdditionalApplicationsBundle.builder().c2DocumentBundle(c2Bundle).build());
-            Element<AdditionalApplicationsBundle> bundleWithoutC2 = element(bundleWithoutC2Id,
-                AdditionalApplicationsBundle.builder().build());
-            Element<AdditionalApplicationsBundle> bundle2 = element(bundleId2,
-                AdditionalApplicationsBundle.builder().c2DocumentBundle(c2Bundle).build());
+            assertThat(result).containsEntry("additionalApplicationsBundle",
+                List.of(expectedBundle));
+        }
 
-            CaseData caseData = CaseData.builder()
-                .additionalApplicationsBundle(List.of(bundle, bundleWithoutC2, bundle2))
-                .build();
+        @Test
+        void updateAdditionalApplicationsRespondentSolicitorOrgOnly() {
+            Organisation newOrg = Organisation.builder().organisationName(newOrgName).organisationID(newOrgId).build();
 
-            Element<Respondent> expectedChangedRespondent = element(changedRespondentId,
-                changedRespondent.toBuilder()
-                    .party(changedRespondent.getParty().toBuilder()
-                        .firstName("Test5")
-                        .address(newAddress)
-                        .build())
-                    .solicitor(changedRespondent.getSolicitor().toBuilder()
-                        .organisation(newOrganisation)
-                        .telephoneNumber(newPhoneNumber)
-                        .build())
-                    .build());
-            Element<AdditionalApplicationsBundle> expectedBundle1 = element(bundleId,
-                bundle.getValue().toBuilder()
-                    .c2DocumentBundle(c2Bundle.toBuilder()
-                        .respondents(List.of(
-                            expectedChangedRespondent,
-                            respondentWithoutSolicitorElement,
-                            respondentWithoutOrganisationElement,
-                            respondentAlreadyUpdatedElement
-                        ))
-                        .build())
-                    .build());
+            Element<Respondent> expectedRespondent = element(respondentId, respondent.toBuilder()
+                .solicitor(respondent.getSolicitor().toBuilder().organisation(newOrg).build())
+                .build());
 
-            Element<AdditionalApplicationsBundle> expectedBundle2 = element(bundleId2,
-                bundle.getValue().toBuilder()
-                    .c2DocumentBundle(c2Bundle.toBuilder()
-                        .respondents(List.of(
-                            expectedChangedRespondent,
-                            respondentWithoutSolicitorElement,
-                            respondentWithoutOrganisationElement,
-                            respondentAlreadyUpdatedElement
-                        ))
-                        .build())
+            Element<AdditionalApplicationsBundle> expectedBundle = element(bundleId, bundle.getValue().toBuilder()
+                    .c2DocumentBundle(c2Bundle.toBuilder().respondents(List.of(expectedRespondent)).build())
                     .build());
 
             Map<String, List<Element<AdditionalApplicationsBundle>>> result =
-                underTest.updateAdditionalApplications(caseData, bundleIds, newOrgName, newOrgId, newAddress,
-                                                       "Test5", orgName, orgId, newPhoneNumber.getTelephoneNumber());
+                underTest.updateAdditionalApplications(caseData, bundleIds, newOrgName, newOrgId,
+                    null, null, "Old Org Name", "ABCDEFG", null);
 
             assertThat(result).containsEntry("additionalApplicationsBundle",
-                List.of(expectedBundle1, bundleWithoutC2, expectedBundle2));
+                List.of(expectedBundle));
         }
+
+        @Test
+        void updateAdditionalApplicationsRespondentSolicitorPhoneOnly() {
+            Telephone newPhone = Telephone.builder().telephoneNumber("09876543210").build();
+
+            Element<Respondent> expectedRespondent = element(respondentId, respondent.toBuilder()
+                .solicitor(respondent.getSolicitor().toBuilder().telephoneNumber(newPhone).build())
+                .build());
+
+            Element<AdditionalApplicationsBundle> expectedBundle = element(bundleId, bundle.getValue().toBuilder()
+                .c2DocumentBundle(c2Bundle.toBuilder().respondents(List.of(expectedRespondent)).build())
+                .build());
+
+            Map<String, List<Element<AdditionalApplicationsBundle>>> result =
+                underTest.updateAdditionalApplications(caseData, bundleIds, null, null,
+                    null, null, "Old Org Name", "ABCDEFG", "09876543210");
+
+            assertThat(result).containsEntry("additionalApplicationsBundle",
+                List.of(expectedBundle));
+        }
+
+        @Test
+        void updateAdditionalApplicationsRespondentPartyFirstNameOnly() {
+            Element<Respondent> expectedRespondent = element(respondentId, respondent.toBuilder()
+                .party(respondent.getParty().toBuilder().firstName(newOrgName).build())
+                .build());
+
+            Element<AdditionalApplicationsBundle> expectedBundle = element(bundleId, bundle.getValue().toBuilder()
+                .c2DocumentBundle(c2Bundle.toBuilder().respondents(List.of(expectedRespondent)).build())
+                .build());
+
+            Map<String, List<Element<AdditionalApplicationsBundle>>> result =
+                underTest.updateAdditionalApplications(caseData, bundleIds, null, null,
+                    null, newOrgName, "Old Org Name", "ABCDEFG", null);
+
+            assertThat(result).containsEntry("additionalApplicationsBundle",
+                List.of(expectedBundle));
+        }
+
+        @Test
+        void updateAdditionalApplicationsRespondentPartyAddressOnly() {
+            Element<Respondent> expectedRespondent = element(respondentId, respondent.toBuilder()
+                .party(respondent.getParty().toBuilder().address(newAddress).build())
+                .build());
+
+            Element<AdditionalApplicationsBundle> expectedBundle = element(bundleId, bundle.getValue().toBuilder()
+                .c2DocumentBundle(c2Bundle.toBuilder().respondents(List.of(expectedRespondent)).build())
+                .build());
+
+            Map<String, List<Element<AdditionalApplicationsBundle>>> result =
+                underTest.updateAdditionalApplications(caseData, bundleIds, null, null,
+                    newAddress, null, "Old Org Name", "ABCDEFG", null);
+
+            assertThat(result).containsEntry("additionalApplicationsBundle",
+                List.of(expectedBundle));
+        }
+
     }
 
     @Nested
