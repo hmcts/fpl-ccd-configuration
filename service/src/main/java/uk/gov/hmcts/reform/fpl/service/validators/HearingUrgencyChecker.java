@@ -21,7 +21,7 @@ public class HearingUrgencyChecker extends PropertiesChecker {
 
     @Override
     public List<String> validate(CaseData caseData) {
-        if(!caseData.isC1Application()) {
+        if (!caseData.isC1Application()) {
             List<String> errMsg = super.validate(caseData, List.of("hearing"));
             if (isEmpty(errMsg)) {
                 // for historical data where legacy hearing urgency exist but not the latest one
