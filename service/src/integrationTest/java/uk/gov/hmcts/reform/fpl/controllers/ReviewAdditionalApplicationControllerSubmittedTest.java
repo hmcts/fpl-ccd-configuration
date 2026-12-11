@@ -9,6 +9,7 @@ import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
 import uk.gov.hmcts.reform.fpl.events.cmo.C2ApplicationListedAtNextHearingEvent;
 import uk.gov.hmcts.reform.fpl.events.cmo.DraftOrdersApproved;
+import uk.gov.hmcts.reform.fpl.handlers.cmo.C2ApplicationListedAtNextHearingEventHandler;
 import uk.gov.hmcts.reform.fpl.handlers.cmo.DraftOrdersApprovedEventHandler;
 import uk.gov.hmcts.reform.fpl.model.CaseData;
 import uk.gov.hmcts.reform.fpl.model.event.ConfirmApplicationReviewedEventData;
@@ -66,6 +67,9 @@ class ReviewAdditionalApplicationControllerSubmittedTest extends AbstractCallbac
 
     @MockBean
     private DraftOrdersApprovedEventHandler draftOrdersApprovedEventHandler;
+
+    @MockBean
+    private C2ApplicationListedAtNextHearingEventHandler c2ApplicationListedAtNextHearingEventHandler;
 
     ReviewAdditionalApplicationControllerSubmittedTest() {
         super("review-additional-application");
