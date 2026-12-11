@@ -31,7 +31,8 @@ public class MigrateCaseController extends CallbackController {
 
     private final Map<String, Consumer<CaseDetails>> migrations = Map.of(
         "DFPL-log", this::runLog,
-        "DFPL-3401", this::run3401
+        "DFPL-3401", this::run3401,
+        "DFPL-3456", this::run3456
     );
 
     @PostMapping("/about-to-submit")
@@ -70,6 +71,15 @@ public class MigrateCaseController extends CallbackController {
             migrationId,
             UUID.fromString("7a619586-1829-4044-ab67-ac8c02faac33")
         ));
+    }
+
+    private void run3456(CaseDetails caseDetails) {
+        final String migrationId = "DFPL-3456";
+        final long expectedCaseId = 1791667276737134L;
+
+        migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
+
+        caseDetails.getData().put("qmCaseQueriesCollectionSolicitorA", null);
     }
 
 }
