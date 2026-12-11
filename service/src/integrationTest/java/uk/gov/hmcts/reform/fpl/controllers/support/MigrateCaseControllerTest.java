@@ -65,7 +65,7 @@ class MigrateCaseControllerTest extends AbstractCallbackTest {
     @Nested
     class Dfpl3456 {
         private static final String MIGRATION_ID = "DFPL-3456";
-        private static final long CASE_ID = 1795620739847236L;
+        private static final long CASE_ID = 1791667276737134L;
         private static final String FIELD = "qmCaseQueriesCollectionSolicitorA";
 
         @Test
