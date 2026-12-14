@@ -17,7 +17,6 @@ import uk.gov.hmcts.reform.fpl.service.MigrateCaseService;
 
 import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.UUID;
 import java.util.function.Consumer;
 
 @Slf4j
@@ -31,8 +30,7 @@ public class MigrateCaseController extends CallbackController {
 
     private final Map<String, Consumer<CaseDetails>> migrations = Map.of(
         "DFPL-log", this::runLog,
-        "DFPL-3401", this::run3401,
-        "DFPL-3445", this::run3445
+        "DFPL-3463", this::run3463
     );
 
     @PostMapping("/about-to-submit")
@@ -59,23 +57,9 @@ public class MigrateCaseController extends CallbackController {
         log.info("Logging migration on case {}", caseDetails.getId());
     }
 
-    private void run3401(CaseDetails caseDetails) {
-        final String migrationId = "DFPL-3401";
-        final long expectedCaseId = 1769535489419568L;
-
-        migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
-
-        final CaseData caseData = getCaseData(caseDetails);
-        caseDetails.getData().putAll(migrateCaseService.removeCaseNotes(
-            caseData,
-            migrationId,
-            UUID.fromString("7a619586-1829-4044-ab67-ac8c02faac33")
-        ));
-    }
-
-    private void run3445(CaseDetails caseDetails) {
-        final String migrationId = "DFPL-3445";
-        final long expectedCaseId = 1791895679036198L;
+    private void run3463(CaseDetails caseDetails) {
+        final String migrationId = "DFPL-3463";
+        final long expectedCaseId = 1791891026173776L;
 
         migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
 
