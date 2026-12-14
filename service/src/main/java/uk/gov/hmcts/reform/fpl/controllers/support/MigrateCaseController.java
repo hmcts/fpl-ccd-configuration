@@ -87,6 +87,7 @@ public class MigrateCaseController extends CallbackController {
             orgId, solicitorPhone, partyFirstName, partyAddress));
         caseDetails.getData().putAll(migrateCaseService.updateRespondentPolicy(caseData,
             newOrgId, "SOLICITORA", 0));
+        caseDetails.getData().putAll(migrateCaseService.updateRespondentLAName(caseData, newOrgName));
         caseDetails.getData().putAll(migrateCaseService.updateRespondentLAAddress(caseData, partyAddress));
         caseDetails.getData().putAll(migrateCaseService.updateRespondentLAPhoneNumber(caseData, solicitorPhone));
         caseDetails.getData().putAll(migrateCaseService.updateRespondentLAOrg(caseData, newOrgName, newOrgId));

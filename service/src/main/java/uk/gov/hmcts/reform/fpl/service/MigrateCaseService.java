@@ -1243,6 +1243,16 @@ public class MigrateCaseService {
             .build();
     }
 
+    public Map<String, RespondentLocalAuthority> updateRespondentLAName(CaseData caseData, String newName) {
+        RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
+
+        RespondentLocalAuthority updatedRespondentLA = respondentLA.toBuilder()
+            .name(newName)
+            .build();
+
+        return Map.of("respondentLocalAuthority", updatedRespondentLA);
+    }
+
     public Map<String, RespondentLocalAuthority> updateRespondentLAAddress(CaseData caseData, Address newAddress) {
         RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
 
