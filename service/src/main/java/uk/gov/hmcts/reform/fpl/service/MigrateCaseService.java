@@ -1243,16 +1243,11 @@ public class MigrateCaseService {
             .build();
     }
 
-    public Map<String, RespondentLocalAuthority> updateRespondentLAAddress(CaseData caseData, String newOrgId) {
+    public Map<String, RespondentLocalAuthority> updateRespondentLAAddress(CaseData caseData, Address newAddress) {
         RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
 
-        Optional<Address> newAddress = organisationService.findOrganisation(newOrgId)
-            .flatMap(org -> Optional.ofNullable(org.getContactInformation())
-                .flatMap(contact -> contact.stream().findFirst()))
-            .map(ContactInformation::toAddress);
-
         RespondentLocalAuthority updatedRespondentLA = respondentLA.toBuilder()
-            .address(newAddress.orElse(respondentLA.getAddress()))
+            .address(newAddress)
             .build();
 
         return Map.of("respondentLocalAuthority", updatedRespondentLA);

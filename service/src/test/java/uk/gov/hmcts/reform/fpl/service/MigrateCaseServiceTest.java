@@ -410,10 +410,10 @@ class MigrateCaseServiceTest {
         private final UUID unchangedRespondentId = UUID.randomUUID();
 
         private final Address newAddress = Address.builder()
-            .addressLine1("Flat 1001")
-            .addressLine2("Pinnacle Apartments")
-            .addressLine3("Saffron Central Square")
-            .postcode("CRO 2GE").build();
+            .addressLine1("Line 1")
+            .addressLine2("Line 2")
+            .addressLine3("Line 3")
+            .postcode("EC1A 1AA").build();
 
         private int policyIndex = 0;
 
@@ -597,7 +597,7 @@ class MigrateCaseServiceTest {
                 .build();
 
             Map<String, RespondentLocalAuthority> result =
-                underTest.updateRespondentLAAddress(caseData, newOrgId);
+                underTest.updateRespondentLAAddress(caseData, newAddress);
 
             assertThat(result).containsEntry("respondentLocalAuthority", expectedRespondentLA);
         }
