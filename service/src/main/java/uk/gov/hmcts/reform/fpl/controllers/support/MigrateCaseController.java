@@ -92,6 +92,8 @@ public class MigrateCaseController extends CallbackController {
             solicitorPhone, newOrgName, newOrgId));
         caseDetails.getData().putAll(migrateCaseService.updateAdditionalApplications(caseData, bundleIds, newOrgName,
             newOrgId, partyAddress, partyFirstName, orgName, orgId, solicitorPhone));
+        caseDetails.getData().putAll(migrateCaseService.updateOutsourcingPolicy(caseData, "Y8XDPG6",
+            CaseRole.EPSMANAGING.formattedName()));
     }
 }
 
