@@ -169,7 +169,7 @@ test.setTimeout(7 * 60 * 1000);
 
         await test.step('Order and Direction Sorted', async () => {
             await ordersAndDirectionSought.SoliciotrC110AAppOrderAndDirectionNeeded();
-            await expect(startApplication.ordersAndDirectionsSoughtFinishedStatus).toBeVisible();
+            await expect(startApplication.ordersAndDirectionsSoughtCompletedStatus).toBeVisible();
         });
             await test.step('Hearing Urgency', async () => {
                 await startApplication.hearingUrgency();

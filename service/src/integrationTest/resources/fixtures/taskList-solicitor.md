@@ -2,33 +2,63 @@
 
 <br/>
 
-## Add application details
+## Application details
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/changeCaseName'>Change draft case name</a>
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/changeCaseName'>Change draft case name</a></div>
+
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/ordersNeeded'>Orders and directions sought</a>
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/ordersNeeded'>Orders and directions sought</a></div>
+
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/hearingNeeded'>Hearing urgency</a>
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/hearingNeeded'>Hearing urgency</a></div>
+
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
 <br/>
 
-## Add grounds for the application
+## Grounds for the application
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterGrounds'>Grounds for the application</a>
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterGrounds'>Grounds for the application</a></div>
+
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterRiskHarm'>Risk and harm to children</a>
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterRiskHarm'>Risk and harm to children</a></div>
+
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
 
 <span class='govuk-hint govuk-!-font-size-14'>In emergency cases, you can send your application without this information</span>
 
@@ -40,7 +70,13 @@
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/uploadDocuments'>Upload documents</a>
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/uploadDocuments'>Upload documents</a></div>
+
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
 
 <span class='govuk-hint govuk-!-font-size-14'>In emergency cases, you can send your application without this information</span>
 
@@ -48,63 +84,117 @@
 
 <br/>
 
-## Add information about the parties
+## Details of people involved
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterThirdPartyApplicantDetails'>Applicant's details</a>
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterThirdPartyApplicantDetails'>Applicant's details</a></div>
+
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterChildren'>Child's details</a>
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterChildren'>Child's details</a></div>
+
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterRespondents'>Respondents' details</a>
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterRespondents'>Respondents' details</a></div>
+
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
+
+<hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
+
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterOthers'>Others to be given notice</a></div>
+
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
 <br/>
 
-## Add court requirements
+## Court requirements
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/otherProposal'>Allocation proposal</a>
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/otherProposal'>Allocation proposal</a></div>
+
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
 <br/>
 
-## Add additional information
+## Additional information
 
 <div class='panel panel-border-wide govuk-!-font-size-16'>Only complete if relevant</div>
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/otherProceedings'>Other proceedings</a>
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/otherProceedings'>Other proceedings</a></div>
+
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterInternationalElement'>International element</a>
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterInternationalElement'>International element</a></div>
+
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/enterOthers'>Others to be given notice</a>
+<div class='govuk-grid-row'>
 
-<hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
+<div class='govuk-grid-column-three-quarters'><a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/attendingHearing'>Court services</a></div>
 
-<a href='/case/PUBLICLAW/CARE_SUPERVISION_EPO/${[CASE_REFERENCE]}/trigger/attendingHearing'>Court services</a>
+<div class='govuk-tag govuk-tag--red' height='25px'>Not started</div>
+
+</div>
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
 <br/>
 
-## Send application
+## Review and submit application
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
-<a>Submit application</a><img align='right' height='25px' src='https://fake.images.urlcannot-send-yet.png' title='Cannot send yet'/>
+<div class='govuk-grid-row'>
+
+<div class='govuk-grid-column-three-quarters'><a>Submit application</a></div>
+
+<div class='govuk-tag govuk-tag--grey' height='25px'>Cannot start yet</div>
+
+</div>
 
 <hr class='govuk-!-margin-top-3 govuk-!-margin-bottom-2'/>
 
