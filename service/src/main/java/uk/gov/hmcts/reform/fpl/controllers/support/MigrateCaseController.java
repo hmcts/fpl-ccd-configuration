@@ -11,6 +11,7 @@ import uk.gov.hmcts.reform.ccd.client.model.AboutToStartOrSubmitCallbackResponse
 import uk.gov.hmcts.reform.ccd.client.model.CallbackRequest;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.fpl.controllers.CallbackController;
+import uk.gov.hmcts.reform.fpl.enums.CaseRole;
 import uk.gov.hmcts.reform.fpl.model.CaseData;
 import uk.gov.hmcts.reform.fpl.service.CaseAccessService;
 import uk.gov.hmcts.reform.fpl.service.MigrateCaseService;
@@ -65,7 +66,7 @@ public class MigrateCaseController extends CallbackController {
 
         final CaseData caseData = getCaseData(caseDetails);
         caseDetails.getData().putAll(migrateCaseService.updateOutsourcingPolicy(caseData,
-            "CPYYWBZ", "EPSMANAGING"));
+            "CPYYWBZ", CaseRole.EPSMANAGING.formattedName()));
     }
 
 }
