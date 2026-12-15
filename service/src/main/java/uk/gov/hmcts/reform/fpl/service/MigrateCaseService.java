@@ -1177,16 +1177,12 @@ public class MigrateCaseService {
                 "Respondent policy organisation has not been cleared");
         }
 
-        String policyKey = "respondentPolicy" + policyIndex;
-
-        OrganisationPolicy restoredPolicy =
-            updateRespondentPolicy(caseData, orgId, caseRole, policyIndex)
-                .get(policyKey);
-
         return Map.of(
-            policyKey,
+            "respondentPolicy" + policyIndex,
             existingPolicy.toBuilder()
-                .organisation(restoredPolicy.getOrganisation())
+                .organisation(Organisation.builder()
+                    .organisationID(orgId)
+                    .build())
                 .build()
         );
     }

@@ -514,11 +514,6 @@ class MigrateCaseServiceTest {
 
         @Test
         void shouldRestoreRespondentPolicy() {
-            when(organisationService.findOrganisation(newOrgId))
-                .thenReturn(Optional.of(
-                    uk.gov.hmcts.reform.rd.model.Organisation.builder()
-                        .name(newOrgName)
-                        .build()));
 
             CaseData caseData = CaseData.builder()
                 .respondentPolicyData(RespondentPolicyData.builder()
@@ -537,7 +532,9 @@ class MigrateCaseServiceTest {
             assertThat(result).containsExactlyEntriesOf(Map.of(
                 "respondentPolicy0",
                 OrganisationPolicy.builder()
-                    .organisation(newOrganisation)
+                    .organisation(Organisation.builder()
+                        .organisationID(newOrgId)
+                        .build())
                     .orgPolicyCaseAssignedRole(caseRole)
                     .orgPolicyReference("test-reference")
                     .build()

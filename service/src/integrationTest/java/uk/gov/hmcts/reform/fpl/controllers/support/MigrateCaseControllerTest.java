@@ -7,20 +7,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.OverrideAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.fpl.controllers.AbstractCallbackTest;
 import uk.gov.hmcts.reform.fpl.model.CaseData;
-import uk.gov.hmcts.reform.fpl.service.OrganisationService;
 
 import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.when;
 
 @WebMvcTest(MigrateCaseController.class)
 @OverrideAutoConfiguration(enabled = true)
@@ -41,8 +37,6 @@ class MigrateCaseControllerTest extends AbstractCallbackTest {
     private MockMvc mockMvc;
     @Autowired
     private ObjectMapper mapper;
-    @MockBean
-    private OrganisationService organisationService;
 
     @Test
     void shouldThrowExceptionWhenMigrationNotMappedForMigrationID() {
@@ -86,11 +80,6 @@ class MigrateCaseControllerTest extends AbstractCallbackTest {
 
     @Test
     void shouldRestoreRespondentPolicy() {
-        when(organisationService.findOrganisation(ORGANISATION_ID))
-            .thenReturn(Optional.of(
-                uk.gov.hmcts.reform.rd.model.Organisation.builder()
-                    .name("Test Solicitors")
-                    .build()));
 
         CaseData caseData = CaseData.builder()
             .id(EXPECTED_CASE_ID)
@@ -107,6 +96,8 @@ class MigrateCaseControllerTest extends AbstractCallbackTest {
 
         JsonNode policy = mapper.valueToTree(
             response.getData().get("respondentPolicy0"));
+
+        assertThat(policy.path("Organisation").size()).isEqualTo(1);
 
         assertThat(policy.path("Organisation").path("OrganisationID").asText())
             .isEqualTo(ORGANISATION_ID);
