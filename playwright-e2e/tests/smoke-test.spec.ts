@@ -76,6 +76,7 @@ test.setTimeout(7 * 60 * 1000);
             //     ),
             //     groundsForTheApplication.saveAndContinueButton.click()
             // ]);
+            await groundsForTheApplication.saveAndContinueButton.click();
         });
 
         await test.step('Upload documents', async() => {
