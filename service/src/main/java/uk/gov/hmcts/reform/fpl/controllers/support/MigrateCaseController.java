@@ -11,6 +11,7 @@ import uk.gov.hmcts.reform.ccd.client.model.AboutToStartOrSubmitCallbackResponse
 import uk.gov.hmcts.reform.ccd.client.model.CallbackRequest;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.fpl.controllers.CallbackController;
+import uk.gov.hmcts.reform.fpl.enums.CaseRole;
 import uk.gov.hmcts.reform.fpl.model.CaseData;
 import uk.gov.hmcts.reform.fpl.service.CaseAccessService;
 import uk.gov.hmcts.reform.fpl.service.MigrateCaseService;
@@ -32,7 +33,9 @@ public class MigrateCaseController extends CallbackController {
     private final Map<String, Consumer<CaseDetails>> migrations = Map.of(
         "DFPL-log", this::runLog,
         "DFPL-3401", this::run3401,
-        "DFPL-3445", this::run3445
+        "DFPL-3445", this::run3445,
+        "DFPL-3465-remove", this::run3465Remove,
+        "DFPL-3465-restore", this::run3465Restore
     );
 
     @PostMapping("/about-to-submit")
@@ -83,6 +86,42 @@ public class MigrateCaseController extends CallbackController {
         caseDetails.getData().putAll(migrateCaseService.updateOutsourcingPolicy(caseData,
             "CPYYWBZ", "EPSMANAGING"));
     }
+
+
+    private void run3465Remove(CaseDetails caseDetails) {
+        final String migrationId = "DFPL-3465-remove";
+        final long expectedCaseId = 1787836802184113L;
+
+        migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
+
+        final CaseData caseData = getCaseData(caseDetails);
+
+        caseDetails.getData().putAll(migrateCaseService.resetRespondentPolicy(
+            caseData,
+            "HCKAR6U",
+            CaseRole.SOLICITORA.formattedName(),
+            0
+        ));
+    }
+
+
+    private void run3465Restore(CaseDetails caseDetails) {
+        final String migrationId = "DFPL-3465-restore";
+        final long expectedCaseId = 1787836802184113L;
+
+        migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
+
+        final CaseData caseData = getCaseData(caseDetails);
+
+        caseDetails.getData().putAll(migrateCaseService.restoreRespondentPolicy(
+            caseData,
+            "HCKAR6U",
+            CaseRole.SOLICITORA.formattedName(),
+            0
+        ));
+    }
+
+
 
 }
 
