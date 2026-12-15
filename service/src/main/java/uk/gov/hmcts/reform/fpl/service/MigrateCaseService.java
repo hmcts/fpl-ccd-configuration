@@ -1243,41 +1243,15 @@ public class MigrateCaseService {
             .build();
     }
 
-    public Map<String, RespondentLocalAuthority> updateRespondentLAName(CaseData caseData, String newName) {
+    public Map<String, RespondentLocalAuthority> updateRespondentLA(CaseData caseData, String newName,
+                                                                                Address newAddress, String newPhone,
+                                                                                String newOrgName, String newOrgId) {
         RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
 
         RespondentLocalAuthority updatedRespondentLA = respondentLA.toBuilder()
             .name(newName)
-            .build();
-
-        return Map.of("respondentLocalAuthority", updatedRespondentLA);
-    }
-
-    public Map<String, RespondentLocalAuthority> updateRespondentLAAddress(CaseData caseData, Address newAddress) {
-        RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
-
-        RespondentLocalAuthority updatedRespondentLA = respondentLA.toBuilder()
             .address(newAddress)
-            .build();
-
-        return Map.of("respondentLocalAuthority", updatedRespondentLA);
-    }
-
-    public Map<String, RespondentLocalAuthority> updateRespondentLAPhoneNumber(CaseData caseData, String phone) {
-        RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
-
-        RespondentLocalAuthority updatedRespondentLA = respondentLA.toBuilder()
-            .phoneNumber(phone)
-            .build();
-
-        return Map.of("respondentLocalAuthority", updatedRespondentLA);
-    }
-
-    public Map<String, RespondentLocalAuthority> updateRespondentLAOrg(CaseData caseData, String newOrgName,
-                                                                    String newOrgId) {
-        RespondentLocalAuthority respondentLA = caseData.getRespondentLocalAuthority();
-
-        RespondentLocalAuthority updatedRespondentLA = respondentLA.toBuilder()
+            .phoneNumber(newPhone)
             .organisation(createNewOrganisation(newOrgId, newOrgName))
             .build();
 

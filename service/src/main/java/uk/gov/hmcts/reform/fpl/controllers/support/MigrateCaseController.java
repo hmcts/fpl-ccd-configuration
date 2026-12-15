@@ -75,8 +75,8 @@ public class MigrateCaseController extends CallbackController {
             .addressLine3("Saffron Central Square")
             .postTown("Reading")
             .postcode("RG1 2LU").build();
-        final List<UUID> bundleIds = List.of(UUID.fromString("03b95606-2385-4be4-a223-0e16b5dd6bb9"),
-            UUID.fromString("a06d0125-b074-4189-8414-5f9e6d7f0d43"));
+        final List<UUID> bundleIds = List.of(UUID.fromString("f889fb0f-b43f-4f3a-a7da-4e3de3b6482b"),
+            UUID.fromString("f8265fe7-556d-497e-90e2-35881b6a2715"));
 
         migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
 
@@ -88,10 +88,8 @@ public class MigrateCaseController extends CallbackController {
             orgId, solicitorPhone, partyFirstName, partyAddress));
         caseDetails.getData().putAll(migrateCaseService.updateRespondentPolicy(caseData,
             newOrgId, CaseRole.SOLICITORA.formattedName(), 0));
-        caseDetails.getData().putAll(migrateCaseService.updateRespondentLAName(caseData, newOrgName));
-        caseDetails.getData().putAll(migrateCaseService.updateRespondentLAAddress(caseData, partyAddress));
-        caseDetails.getData().putAll(migrateCaseService.updateRespondentLAPhoneNumber(caseData, solicitorPhone));
-        caseDetails.getData().putAll(migrateCaseService.updateRespondentLAOrg(caseData, newOrgName, newOrgId));
+        caseDetails.getData().putAll(migrateCaseService.updateRespondentLA(caseData, newOrgName, partyAddress,
+            solicitorPhone, newOrgName, newOrgId));
         caseDetails.getData().putAll(migrateCaseService.updateAdditionalApplications(caseData, bundleIds, newOrgName,
             newOrgId, partyAddress, partyFirstName, orgName, orgId, solicitorPhone));
     }

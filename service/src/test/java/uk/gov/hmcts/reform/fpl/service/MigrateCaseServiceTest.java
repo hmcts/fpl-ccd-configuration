@@ -591,51 +591,19 @@ class MigrateCaseServiceTest {
         }
 
         @Test
-        void updateRespondentLAName() {
-            RespondentLocalAuthority expectedRespondentLA = respondentLA.toBuilder()
+        void updateRespondentLocalAuthority() {
+            RespondentLocalAuthority expected = respondentLA.toBuilder()
                 .name(newOrgName)
-                .build();
-
-            Map<String, RespondentLocalAuthority> result =
-                underTest.updateRespondentLAName(caseData, newOrgName);
-
-            assertThat(result).containsEntry("respondentLocalAuthority", expectedRespondentLA);
-        }
-
-        @Test
-        void updateRespondentLAAddress() {
-            RespondentLocalAuthority expectedRespondentLA = respondentLA.toBuilder()
                 .address(newAddress)
-                .build();
-
-            Map<String, RespondentLocalAuthority> result =
-                underTest.updateRespondentLAAddress(caseData, newAddress);
-
-            assertThat(result).containsEntry("respondentLocalAuthority", expectedRespondentLA);
-        }
-
-        @Test
-        void updateRespondentLAPhoneNumber() {
-            RespondentLocalAuthority expectedRespondentLA = respondentLA.toBuilder()
                 .phoneNumber(newPhoneNumber.toString())
-                .build();
-
-            Map<String, RespondentLocalAuthority> result =
-                underTest.updateRespondentLAPhoneNumber(caseData, newPhoneNumber.toString());
-
-            assertThat(result).containsEntry("respondentLocalAuthority", expectedRespondentLA);
-        }
-
-        @Test
-        void updateRespondentLAOrg() {
-            RespondentLocalAuthority expectedRespondentLA = respondentLA.toBuilder()
                 .organisation(newOrganisation)
                 .build();
 
             Map<String, RespondentLocalAuthority> result =
-                underTest.updateRespondentLAOrg(caseData, newOrgName, newOrgId);
+                underTest.updateRespondentLA(caseData, newOrgName, newAddress, newPhoneNumber.toString(),
+                    newOrgName, newOrgId);
 
-            assertThat(result).containsEntry("respondentLocalAuthority", expectedRespondentLA);
+            assertThat(result).containsEntry("respondentLocalAuthority", expected);
         }
     }
 
