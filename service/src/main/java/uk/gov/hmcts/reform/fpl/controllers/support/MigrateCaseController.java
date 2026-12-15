@@ -11,6 +11,7 @@ import uk.gov.hmcts.reform.ccd.client.model.AboutToStartOrSubmitCallbackResponse
 import uk.gov.hmcts.reform.ccd.client.model.CallbackRequest;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.fpl.controllers.CallbackController;
+import uk.gov.hmcts.reform.fpl.enums.CaseRole;
 import uk.gov.hmcts.reform.fpl.model.Address;
 import uk.gov.hmcts.reform.fpl.model.CaseData;
 import uk.gov.hmcts.reform.fpl.service.MigrateCaseService;
@@ -86,7 +87,7 @@ public class MigrateCaseController extends CallbackController {
         caseDetails.getData().putAll(migrateCaseService.updateRespondents1(caseData, newOrgName, newOrgId, orgName,
             orgId, solicitorPhone, partyFirstName, partyAddress));
         caseDetails.getData().putAll(migrateCaseService.updateRespondentPolicy(caseData,
-            newOrgId, "SOLICITORA", 0));
+            newOrgId, CaseRole.SOLICITORA.formattedName(), 0));
         caseDetails.getData().putAll(migrateCaseService.updateRespondentLAName(caseData, newOrgName));
         caseDetails.getData().putAll(migrateCaseService.updateRespondentLAAddress(caseData, partyAddress));
         caseDetails.getData().putAll(migrateCaseService.updateRespondentLAPhoneNumber(caseData, solicitorPhone));
