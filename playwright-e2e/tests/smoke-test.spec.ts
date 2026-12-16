@@ -66,14 +66,17 @@ test.setTimeout(7 * 60 * 1000);
                 ),
                 groundsForTheApplication.continueButton.click()
             ]);
-            await Promise.all([
-                page.waitForResponse(response =>
-                    response.url().includes('/api/wa-supported-jurisdiction/get') &&
-                    response.request().method() === 'GET' &&
-                    response.status() === 200
-                ),
-                groundsForTheApplication.saveAndContinueButton.click()
-            ]);
+            // TODO: Looks like this endpoint isn't be triggered anymore
+            //  (returns jurisdictions from session storage instead). Can we find a replacement?
+            // await Promise.all([
+            //     page.waitForResponse(response =>
+            //         response.url().includes('/api/wa-supported-jurisdiction/get') &&
+            //         response.request().method() === 'GET' &&
+            //         response.status() === 200
+            //     ),
+            //     groundsForTheApplication.saveAndContinueButton.click()
+            // ]);
+            await groundsForTheApplication.saveAndContinueButton.click();
         });
 
         await test.step('Upload documents', async() => {
