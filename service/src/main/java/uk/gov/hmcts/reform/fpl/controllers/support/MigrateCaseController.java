@@ -32,6 +32,7 @@ public class MigrateCaseController extends CallbackController {
     private final Map<String, Consumer<CaseDetails>> migrations = Map.of(
         "DFPL-log", this::runLog,
         "DFPL-3463", this::run3463,
+        "DFPL-3456", this::run3456,
         "DFPL-3465-remove", this::run3465Remove,
         "DFPL-3465-restore", this::run3465Restore
     );
@@ -69,6 +70,15 @@ public class MigrateCaseController extends CallbackController {
         final CaseData caseData = getCaseData(caseDetails);
         caseDetails.getData().putAll(migrateCaseService.updateOutsourcingPolicy(caseData,
             "CPYYWBZ", "EPSMANAGING"));
+    }
+
+    private void run3456(CaseDetails caseDetails) {
+        final String migrationId = "DFPL-3456";
+        final long expectedCaseId = 1791667276737134L;
+
+        migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
+
+        caseDetails.getData().put("qmCaseQueriesCollectionSolicitorA", null);
     }
 
 
