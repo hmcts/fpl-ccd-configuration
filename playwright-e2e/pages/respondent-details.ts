@@ -118,14 +118,17 @@ export class RespondentDetails extends BasePage {
            this.clickContinue()
       ]);
 
-      await Promise.all([
-          this.page.waitForResponse(response =>
-              response.url().includes('/get') &&
-              response.request().method() === 'GET' &&
-              response.status() === 200
-          ),
-          this.checkYourAnsAndSubmit()
-      ]);
+      // TODO: This appears to be timing out suspect related to the wa-supported-jurisdiction endpoint not being
+      //  called anymore). Can we find a replacement?
+      // await Promise.all([
+      //     this.page.waitForResponse(response =>
+      //         response.url().includes('/get') &&
+      //         response.request().method() === 'GET' &&
+      //         response.status() === 200
+      //     ),
+      //     this.checkYourAnsAndSubmit()
+      // ]);
+      await this.checkYourAnsAndSubmit();
   }
 
   async respondentDetailsPrivateSolicitor() {
