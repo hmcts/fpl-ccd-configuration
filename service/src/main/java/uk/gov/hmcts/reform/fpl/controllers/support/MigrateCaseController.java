@@ -32,7 +32,9 @@ public class MigrateCaseController extends CallbackController {
     private final Map<String, Consumer<CaseDetails>> migrations = Map.of(
         "DFPL-log", this::runLog,
         "DFPL-3463", this::run3463,
-        "DFPL-3456", this::run3456
+        "DFPL-3456", this::run3456,
+        "DFPL-3465-remove", this::run3465Remove,
+        "DFPL-3465-restore", this::run3465Restore
     );
 
     @PostMapping("/about-to-submit")
@@ -78,6 +80,42 @@ public class MigrateCaseController extends CallbackController {
 
         caseDetails.getData().put("qmCaseQueriesCollectionSolicitorA", null);
     }
+
+
+    private void run3465Remove(CaseDetails caseDetails) {
+        final String migrationId = "DFPL-3465-remove";
+        final long expectedCaseId = 1787836802184113L;
+
+        migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
+
+        final CaseData caseData = getCaseData(caseDetails);
+
+        caseDetails.getData().putAll(migrateCaseService.resetRespondentPolicy(
+            caseData,
+            "HCKAR6U",
+            CaseRole.SOLICITORA.formattedName(),
+            0
+        ));
+    }
+
+
+    private void run3465Restore(CaseDetails caseDetails) {
+        final String migrationId = "DFPL-3465-restore";
+        final long expectedCaseId = 1787836802184113L;
+
+        migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
+
+        final CaseData caseData = getCaseData(caseDetails);
+
+        caseDetails.getData().putAll(migrateCaseService.restoreRespondentPolicy(
+            caseData,
+            "HCKAR6U",
+            CaseRole.SOLICITORA.formattedName(),
+            0
+        ));
+    }
+
+
 
 }
 
