@@ -69,7 +69,7 @@ public class MigrateCaseController extends CallbackController {
 
         final CaseData caseData = getCaseData(caseDetails);
         caseDetails.getData().putAll(migrateCaseService.updateOutsourcingPolicy(caseData,
-            "CPYYWBZ", "EPSMANAGING"));
+            "CPYYWBZ", CaseRole.EPSMANAGING.formattedName()));
     }
 
     private void run3456(CaseDetails caseDetails) {
