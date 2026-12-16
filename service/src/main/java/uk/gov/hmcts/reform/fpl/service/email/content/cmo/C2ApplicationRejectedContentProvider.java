@@ -22,6 +22,7 @@ public class C2ApplicationRejectedContentProvider extends AbstractEmailContentPr
             .subjectLineWithHearingDate(
                 buildSubjectLine(caseData.getFamilyManCaseNumber(), caseData.getAllRespondents()))
             .orderList(refusalOrderTitle)
+            .digitalPreference("Yes")
             .build();
     }
 }
