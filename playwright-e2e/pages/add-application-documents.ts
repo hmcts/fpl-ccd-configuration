@@ -46,14 +46,16 @@ export class AddApplicationDocuments {
              this.page.getByRole('button', { name: 'Continue' }).click()
         ]);
 
-        await Promise.all([
-            this.page.waitForResponse(response =>
-                response.url().includes('api/wa-supported-jurisdiction/get') &&
-                response.request().method() === 'GET' &&
-                response.status() === 200
-            ),
-            this.page.getByRole('button', { name: 'Save and continue' }).click()
-        ]);
-
+        // TODO: Looks like this endpoint isn't be triggered anymore
+        //  (returns jurisdictions from session storage instead). Can we find a replacement?
+        // await Promise.all([
+        //     this.page.waitForResponse(response =>
+        //         response.url().includes('api/wa-supported-jurisdiction/get') &&
+        //         response.request().method() === 'GET' &&
+        //         response.status() === 200
+        //     ),
+        //     this.page.getByRole('button', { name: 'Save and continue' }).click()
+        // ]);
+        await this.page.getByRole('button', { name: 'Save and continue' }).click();
     }
 }
