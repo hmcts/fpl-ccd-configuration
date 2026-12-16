@@ -26,13 +26,15 @@ export class HearingUrgency extends BasePage {
            this.continue.click(),
           ]);
 
-      await Promise.all([   this.page.waitForResponse((response) =>
-              response.url().includes('api/wa-supported-jurisdiction/get') &&
-              response.status() === 200
-          ),
-          this.checkYourAnsAndSubmit()
-      ]);
-
+      // TODO: Looks like this endpoint isn't be triggered anymore
+      //  (returns jurisdictions from session storage instead). Can we find a replacement?
+      // await Promise.all([   this.page.waitForResponse((response) =>
+      //         response.url().includes('api/wa-supported-jurisdiction/get') &&
+      //         response.status() === 200
+      //     ),
+      //     this.checkYourAnsAndSubmit()
+      // ]);
+      await this.checkYourAnsAndSubmit();
   }
 
   async hearingUrgencySmokeTest() {
@@ -40,17 +42,20 @@ export class HearingUrgency extends BasePage {
     await this.standardHearingRadioButton.click();
     await this.areRespondentsAwareOfProceedings.click();
     await this.continue.click();
-      await Promise.all([
-          this.page.waitForResponse(response => {
-              const url = response.url();
-              return (
-                  url.includes('/api/wa-supported-jurisdiction/get') &&
-                  response.request().method() === 'GET' &&
-                  response.status() === 200
-              );
-          }),
-          this.checkYourAnsAndSubmit()
-      ]);
+      // TODO: Looks like this endpoint isn't be triggered anymore
+      //  (returns jurisdictions from session storage instead). Can we find a replacement?
+      // await Promise.all([
+      //     this.page.waitForResponse(response => {
+      //         const url = response.url();
+      //         return (
+      //             url.includes('/api/wa-supported-jurisdiction/get') &&
+      //             response.request().method() === 'GET' &&
+      //             response.status() === 200
+      //         );
+      //     }),
+      //     this.checkYourAnsAndSubmit()
+      // ]);
+       await this.checkYourAnsAndSubmit()
     await expect(this.page.getByText('has been updated with event:')).toBeVisible();
 
   }

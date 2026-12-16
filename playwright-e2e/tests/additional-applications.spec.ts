@@ -255,14 +255,17 @@ test.describe('Upload additional applications', () => {
         });
 
         await test.step("Verify C2 Application in 'Other applications' Tab", async () => {
-            const [response] = await Promise.all([
-                page.waitForResponse(response =>
-                    response.url().includes('/api/wa-supported-jurisdiction/get') &&
-                    response.request().method() === 'GET'
-                ),
-                additionalApplications.tabNavigation('Other applications')
-            ]);
-            expect([200, 304]).toContain(response.status());
+            // TODO: Looks like this endpoint isn't be triggered anymore
+            //  (returns jurisdictions from session storage instead). Can we find a replacement?
+            // const [response] = await Promise.all([
+            //     page.waitForResponse(response =>
+            //         response.url().includes('/api/wa-supported-jurisdiction/get') &&
+            //         response.request().method() === 'GET'
+            //     ),
+            //      additionalApplications.tabNavigation('Other applications')
+            // ]);
+            // expect([200, 304]).toContain(response.status());
+            await additionalApplications.tabNavigation('Other applications');
             await expect.soft(page.getByText('C2 application').first()).toBeVisible();
             await expect.soft(page.getByRole('cell', {
                 name: 'testPdf.pdf',
