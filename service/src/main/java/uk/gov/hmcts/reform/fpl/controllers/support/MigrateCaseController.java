@@ -32,9 +32,9 @@ public class MigrateCaseController extends CallbackController {
     private final Map<String, Consumer<CaseDetails>> migrations = Map.of(
         "DFPL-log", this::runLog,
         "DFPL-3466", this::run3466,
-        "DFPL-3456", this::run3456,
         "DFPL-3465-remove", this::run3465Remove,
-        "DFPL-3465-restore", this::run3465Restore
+        "DFPL-3465-restore", this::run3465Restore,
+        "DFPL-3468", this::run3468
     );
 
     @PostMapping("/about-to-submit")
@@ -72,16 +72,6 @@ public class MigrateCaseController extends CallbackController {
             "SH2O80U", CaseRole.EPSMANAGING.formattedName()));
     }
 
-    private void run3456(CaseDetails caseDetails) {
-        final String migrationId = "DFPL-3456";
-        final long expectedCaseId = 1791667276737134L;
-
-        migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
-
-        caseDetails.getData().put("qmCaseQueriesCollectionSolicitorA", null);
-    }
-
-
     private void run3465Remove(CaseDetails caseDetails) {
         final String migrationId = "DFPL-3465-remove";
         final long expectedCaseId = 1787836802184113L;
@@ -115,7 +105,15 @@ public class MigrateCaseController extends CallbackController {
         ));
     }
 
+    private void run3468(CaseDetails caseDetails) {
+        final String migrationId = "DFPL-3468";
+        final long expectedCaseId = 1784280931705147L;
 
+        migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
 
+        final CaseData caseData = getCaseData(caseDetails);
+
+        caseDetails.getData().putAll(migrateCaseService.updateOutsourcingPolicy(caseData,
+            "7OXP793", CaseRole.SOLICITORA.formattedName()));
+    }
 }
-
