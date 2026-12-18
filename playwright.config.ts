@@ -7,6 +7,8 @@ import {ProjectsConfig} from "@hmcts/playwright-common";
  */
 // require('dotenv').config();
 
+
+
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
