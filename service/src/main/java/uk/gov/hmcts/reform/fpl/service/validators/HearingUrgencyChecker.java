@@ -7,6 +7,7 @@ import uk.gov.hmcts.reform.fpl.model.tasklist.TaskState;
 
 import java.util.List;
 
+import static java.util.Collections.emptyList;
 import static org.apache.commons.lang3.ObjectUtils.isEmpty;
 import static uk.gov.hmcts.reform.fpl.enums.YesNo.NO;
 import static uk.gov.hmcts.reform.fpl.enums.YesNo.YES;
@@ -20,13 +21,16 @@ public class HearingUrgencyChecker extends PropertiesChecker {
 
     @Override
     public List<String> validate(CaseData caseData) {
-        List<String> errMsg = super.validate(caseData, List.of("hearing"));
-        if (isEmpty(errMsg)) {
-            // for historical data where legacy hearing urgency exist but not the latest one
-            return isCompleted(caseData) ? List.of() : List.of("Complete the hearing urgency details");
-        } else {
-            return errMsg;
+        if (!caseData.isC1Application()) {
+            List<String> errMsg = super.validate(caseData, List.of("hearing"));
+            if (isEmpty(errMsg)) {
+                // for historical data where legacy hearing urgency exist but not the latest one
+                return isCompleted(caseData) ? List.of() : List.of("Complete the hearing urgency details");
+            } else {
+                return errMsg;
+            }
         }
+        return emptyList();
     }
 
     @Override
