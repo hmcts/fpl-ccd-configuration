@@ -1126,9 +1126,8 @@ public class MigrateCaseService {
         String orgName = getOrgName(orgId);
         Organisation newOrganisation = createNewOrganisation(orgId, orgName);
         OrganisationPolicy policyData = caseData.getRespondentPolicyData().getAllPolicies()[policyIndex];
-        caseRole = policyData != null ? policyData.getOrgPolicyCaseAssignedRole() : caseRole;
 
-        return Map.of("respondentPolicy" + Integer.toString(policyIndex), OrganisationPolicy.builder()
+        return Map.of("respondentPolicy" + policyIndex, policyData.toBuilder()
             .organisation(newOrganisation)
             .orgPolicyCaseAssignedRole(caseRole)
             .build());
