@@ -472,11 +472,11 @@ class MigrateCaseServiceTest {
                 .build();
 
             Map<String, OrganisationPolicy> fields = underTest.updateRespondentPolicy(caseData, newOrgId,
-                null, policyIndex);
-            OrganisationPolicy updatedOrgPolicy = fields.get("respondentPolicy" + Integer.toString(policyIndex));
+                CaseRole.LASOLICITOR.formattedName(), policyIndex);
+            OrganisationPolicy updatedOrgPolicy = fields.get("respondentPolicy" + policyIndex);
             assertThat(updatedOrgPolicy).isEqualTo(OrganisationPolicy.builder()
                 .organisation(newOrganisation)
-                .orgPolicyCaseAssignedRole(caseRole)
+                .orgPolicyCaseAssignedRole(CaseRole.LASOLICITOR.formattedName())
                 .build());
         }
 

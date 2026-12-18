@@ -34,7 +34,7 @@ public class MigrateCaseController extends CallbackController {
         "DFPL-3466", this::run3466,
         "DFPL-3465-remove", this::run3465Remove,
         "DFPL-3465-restore", this::run3465Restore,
-        "DFPL-3468", this::run3468
+        "DFPL-3446", this::run3446
     );
 
     @PostMapping("/about-to-submit")
@@ -105,15 +105,15 @@ public class MigrateCaseController extends CallbackController {
         ));
     }
 
-    private void run3468(CaseDetails caseDetails) {
-        final String migrationId = "DFPL-3468";
-        final long expectedCaseId = 1784280931705147L;
+    private void run3446(CaseDetails caseDetails) {
+        final String migrationId = "DFPL-3446";
+        final long expectedCaseId = 1786344359333937L;
 
         migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
 
         final CaseData caseData = getCaseData(caseDetails);
 
-        caseDetails.getData().putAll(migrateCaseService.updateOutsourcingPolicy(caseData,
-            "7OXP793", CaseRole.SOLICITORA.formattedName()));
+        caseDetails.getData().putAll(migrateCaseService.updateRespondentPolicy(caseData,
+            "R3RPZ2J", CaseRole.LASOLICITOR.formattedName(), 0));
     }
 }
