@@ -12,6 +12,7 @@ import uk.gov.hmcts.reform.ccd.client.model.CallbackRequest;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.ccd.client.model.SubmittedCallbackResponse;
 import uk.gov.hmcts.reform.fpl.enums.ApproveAdditionalAppOptions;
+import uk.gov.hmcts.reform.fpl.events.cmo.ReviewCMOEvent;
 import uk.gov.hmcts.reform.fpl.exceptions.HearingOrdersBundleNotFoundException;
 import uk.gov.hmcts.reform.fpl.model.CaseData;
 import uk.gov.hmcts.reform.fpl.model.ReviewDecision;
@@ -29,6 +30,7 @@ import uk.gov.hmcts.reform.fpl.service.cmo.ApplicationListNextHearingOrderServic
 import uk.gov.hmcts.reform.fpl.service.cmo.ApproveDraftOrdersService;
 import uk.gov.hmcts.reform.fpl.service.cmo.HearingOrderGenerator;
 import uk.gov.hmcts.reform.fpl.service.markdown.ReviewAdditionalApplicationMarkdownService;
+import uk.gov.hmcts.reform.fpl.model.ApproveOrderUrgencyOption;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -66,6 +68,7 @@ public class ReviewAdditionalApplicationController extends CallbackController {
 
         caseDetails.getData().remove("judgeType");
         caseDetails.getData().remove("manualJudgeDetails");
+        caseDetails.getData().remove("confirmOrderContainsPriorityAction");
 
         caseDetails.getData().putAll(reviewAdditionalApplicationService.initEventField(caseData));
 
@@ -191,14 +194,31 @@ public class ReviewAdditionalApplicationController extends CallbackController {
 
         CaseDetails caseDetails = coreCaseDataService.performPostSubmitCallbackWithoutChange(oldCaseDetails.getId(),
             "internal-change-approve-add-apps");
+        CaseData oldCaseData = getCaseData(oldCaseDetails);
 
         if (isEmpty(caseDetails)) {
-            // if our callback has failed 3 times, all we have is the prior caseData to send notifications based on
+            log.error("C2 review internal callback failed for case {}. Notifications were not published.",
+                oldCaseDetails.getId());
             caseDetails = oldCaseDetails;
+        } else {
+            caseDetails = coreCaseDataService.findCaseDetailsByIdAsSystemUser(
+                oldCaseDetails.getId().toString());
+
+            CaseData updatedCaseData = getCaseData(caseDetails);
+            List<ReviewCMOEvent> events =
+                reviewAdditionalApplicationService.buildEventsToPublish(updatedCaseData, oldCaseData);
+
+            log.info("C2 review notifications for case {}: ordersToBeSent={}, events={}",
+                oldCaseDetails.getId(),
+                updatedCaseData.getOrdersToBeSent() == null
+                    ? 0 : updatedCaseData.getOrdersToBeSent().size(),
+                events.size());
+
+            events.forEach(this::publishEvent);
         }
 
         CaseData caseData = getCaseData(caseDetails);
-        CaseData oldCaseData = getCaseData(oldCaseDetails);
+
         ConfirmApplicationReviewedEventData oldEventData = oldCaseData.getConfirmApplicationReviewedEventData();
         boolean isConfidential = YES.equals(oldEventData.getReviewAdditionalAppIsConfidential());
         ApproveAdditionalAppOptions selectedOption = oldCaseData.getApproveAdditionalAppRouter();
@@ -219,6 +239,15 @@ public class ReviewAdditionalApplicationController extends CallbackController {
         CaseDetails caseDetails = callbackRequest.getCaseDetails();
         CaseData caseData = getCaseData(caseDetails);
         Map<String, Object> data = caseDetails.getData();
+        data.remove("ordersToBeSent");
+
+        boolean containsPriorityAction =
+            data.get("confirmOrderContainsPriorityAction") instanceof List<?> selectedActions
+                && selectedActions.contains("CONTAINS_PRIORITY_ACTION");
+
+        data.put("orderReviewUrgency", ApproveOrderUrgencyOption.builder()
+            .urgency(containsPriorityAction ? List.of(YES) : List.of())
+            .build());
 
         ConfirmApplicationReviewedEventData eventData = caseData.getConfirmApplicationReviewedEventData();
         UUID draftOrderId = UUID.fromString(eventData.getReviewAdditionalAppDraftOrderId());
@@ -238,6 +267,9 @@ public class ReviewAdditionalApplicationController extends CallbackController {
             .orElseThrow(() -> new HearingOrdersBundleNotFoundException(
                 "No HearingOrdersBundle found containing order with element id: " + draftOrderId
             ));
+
+        data.put("lastHearingOrderDraftsHearingId",
+            bundleFromDraftOrder.getValue().getHearingId());
 
         switch (caseData.getApproveAdditionalAppRouter()) {
             case APPROVE_APPLICATION_AND_ORDER: {

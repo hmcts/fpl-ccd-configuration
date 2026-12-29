@@ -104,7 +104,7 @@ public class ApplicationListNextHearingOrderService extends AbstractApplicationG
             caseData,
             // Use BLANK_ORDER as the order type and LIST_AT_NEXT_HEARING_ORDER for the title.
             BLANK_ORDER.getLabel(),
-            buildApplicationOrderTitle(LIST_AT_NEXT_HEARING_ORDER.getLabel(), applicationDate),
+            getListAtNextHearingOrderTitle(applicationDate),
             dateOfIssue,
             orderDoc,
             builder -> {
@@ -117,6 +117,11 @@ public class ApplicationListNextHearingOrderService extends AbstractApplicationG
                 builder.applicationGeneratedOrder("YES");
             }
         );
+    }
+
+    public String getListAtNextHearingOrderTitle(String applicationDate) {
+        return buildApplicationOrderTitle(
+            LIST_AT_NEXT_HEARING_ORDER.getLabel(), applicationDate);
     }
 }
 
