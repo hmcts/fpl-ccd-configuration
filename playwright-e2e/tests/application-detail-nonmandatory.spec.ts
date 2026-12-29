@@ -69,7 +69,7 @@ test.describe('Non mandatory application details before application submit @test
             // Welsh language requirements
             await welshLangRequirements.gotoNextStep('Welsh language requirements');
             await welshLangRequirements.welshLanguageSmokeTest();
-            await expect(startApplication.page.getByRole('paragraph').filter({ hasText: 'Welsh language requirements' }).getByRole('img')).toBeVisible();
+            await expect(welshLangRequirements.page.getByText('Welsh language requirementsCompleted')).toBeVisible();
             const accessibilityScanResults = await makeAxeBuilder()
                 // Automatically uses the shared AxeBuilder configuration,
                 // but supports additional test-specific configuration too
@@ -170,8 +170,17 @@ test.describe('Non mandatory application details before application submit @test
             await signInPage.navigateToCaseDetails(caseNumber);
             //add other people in the case
             await othersToBeGivenNotice.gotoNextStep('Others to be given notice');
-            await othersToBeGivenNotice.othersToBeGivenNotice()
-            await expect( othersToBeGivenNotice.page.getByRole('paragraph').filter({ hasText: 'Others to be given notice' }).getByRole('img', { name: 'In progress' })).toBeVisible();
+            await othersToBeGivenNotice.othersToBeGivenNotice();
+            await expect(othersToBeGivenNotice.page.getByText('Others to be given noticeCompleted')).toBeVisible();
+
+            await othersToBeGivenNotice.tabNavigation('View application');
+            await expect(othersToBeGivenNotice.page.getByRole('rowheader', { name: 'Others to be given notice', exact: true }).locator('div')).toBeVisible();
+            await expect(othersToBeGivenNotice.page.getByRole('row', { name: 'First name James' }).getByRole('rowheader')).toBeVisible();
+            await expect(othersToBeGivenNotice.page.getByRole('cell', { name: 'James' })).toBeVisible();
+            await expect(othersToBeGivenNotice.page.getByRole('row', { name: 'Last name Trace' }).getByRole('rowheader')).toBeVisible();
+            await expect(othersToBeGivenNotice.page.getByRole('cell', { name: 'Trace' })).toBeVisible();
+            await expect(othersToBeGivenNotice.page.getByRole('row', { name: 'First name Tim' }).getByRole('rowheader')).toBeVisible();
+            await expect(othersToBeGivenNotice.page.getByRole('cell', { name: 'Tim' })).toBeVisible();
 
             const accessibilityScanResults = await makeAxeBuilder()
                 // Automatically uses the shared AxeBuilder configuration,
