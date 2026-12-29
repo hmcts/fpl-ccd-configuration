@@ -120,9 +120,11 @@ export class CreateCase extends BasePage{
           this.page.waitForResponse(response =>
               response.url().includes('/cases') && response.status() === 200
           ),
-          this.page.waitForResponse(response =>
-              response.url().includes('/api/wa-supported-jurisdiction/get') && response.status() === 200
-          ),
+          // TODO: Looks like this endpoint isn't be triggered anymore
+          //  (returns jurisdictions from session storage instead). Can we find a replacement?
+          // this.page.waitForResponse(response =>
+          //     response.url().includes('/api/wa-supported-jurisdiction/get') && response.status() === 200
+          // ),
           this.clickSaveAndContinue(),
       ]);
 

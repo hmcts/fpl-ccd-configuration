@@ -12,8 +12,8 @@ export class StartApplication extends BasePage {
     readonly riskAndHarmToChildrenLink: Locator;
     readonly hearingUrgencyHeader: Locator;
     readonly groundsForTheApplicationHeading: Locator;
-    readonly groundsForTheApplicationHasBeenUpdatedFinished: Locator;
-    readonly allocationProposalFinished: Locator;
+    readonly groundsForTheApplicationHasBeenUpdatedCompleted: Locator;
+    readonly allocationProposalCompleted: Locator;
     readonly allocationProposalLink: Locator;
     readonly allocationProposalHeading: Locator;
     readonly addApplicationDocsHeading: Locator;
@@ -25,14 +25,14 @@ export class StartApplication extends BasePage {
     readonly respondentsDetailsLink: Locator;
     readonly applicantDetailsUpdated: Locator;
     readonly welshLanguageRequirements: Locator;
-    readonly welshLanguageReqFinished: Locator;
+    readonly welshLanguageReqCompleted: Locator;
     readonly otherProceedingsLink: Locator;
     readonly internationalElementsHeading: Locator;
     readonly courtServices: Locator;
     readonly submitApplicationLink: Locator;
     readonly otherPeopleInCaseLink: Locator;
     readonly returnApplicationLink: Locator;
-    readonly  ordersAndDirectionsSoughtFinishedStatus: Locator;
+    readonly  ordersAndDirectionsSoughtCompletedStatus: Locator;
     readonly childDetailsHeading: Locator;
     readonly applicantDetailsHeading: Locator;
 
@@ -46,30 +46,29 @@ export class StartApplication extends BasePage {
         this.hearingUrgencyHeader = page.getByRole("heading", { name: "Hearing urgency", });
         this.groundsForTheApplicationLink = page.getByRole("link", { name: "Grounds for the application", });
         this.groundsForTheApplicationHeading = page.getByRole("heading", { name: "Grounds for the application", });
-        // this.groundsForTheApplicationHasBeenUpdatedFinished = page.locator('heading-h2',);
-        this.groundsForTheApplicationHasBeenUpdatedFinished = page.locator('xpath=//*[@id="taskListLabel"]/dt/ccd-markdown/div/markdown/div/p[4]/img',);
-        this.riskAndHarmToChildrenLink = page.getByRole("link", { name: "Risk and harm to children", });
-        this.allocationProposalFinished = page.locator('p').filter({ hasText: 'Allocation proposal' }).getByRole('img', { name: 'Finished' });
+        this.groundsForTheApplicationHasBeenUpdatedCompleted = page.getByText('Orders and directions soughtCompleted');
+        this.allocationProposalCompleted = page.getByText('Allocation proposalCompleted');
         this.allocationProposalHeading = page.getByRole("group", { name: "Allocation proposal" }).getByRole("heading");
+        this.riskAndHarmToChildrenLink = page.getByRole("link", { name: "Risk and harm to children", });
         this.allocationProposalLink = page.getByRole("link", { name: "Allocation proposal", });
         this.uploadDocumentsLink = page.getByRole("link", { name: "Upload documents", });
         this.addApplicationDocsHeading = page.getByRole("heading", { name: "Application documents", });
-        this.upLoadDocsInProgress = page.locator('p').filter({ hasText: 'Upload documents' }).getByRole('img', { name: 'Finished' })
+        this.upLoadDocsInProgress = page.getByText('Upload documentsCompleted');
         this.applicantDetailsLink = page.getByRole('link', { name: 'Applicant\'s details' });
         this.respondentsDetailsLink = page.getByRole('link', { name: 'Respondents\' details' });
-        this.applicantDetailsUpdated = page.locator('p').filter({ hasText: 'Applicant\'s details' }).getByRole('img', { name: 'Information added' });
+        this.applicantDetailsUpdated = page.getByText('Applicant\'s detailsCompleted');
         this.childDetailsLink = page.getByRole("link", { name: 'Child\'s details' });
         this.respondentsDetailsLink = page.getByRole('link', { name: 'Respondents\' details' });
-        this.childDetailsUpdated = page.locator('p').filter({ hasText: 'Child\'s Details' }).getByRole('img', { name: 'Information added' });
+        this.childDetailsUpdated = page.getByText('Child\'s detailsCompleted');
         this.welshLanguageRequirements = page.getByRole('link', { name: 'Welsh language requirements' });
-        this.welshLanguageReqFinished = page.locator('p:has(a[text="Welsh language requirements"]) > img[title="Finished"]');
+        this.welshLanguageReqCompleted = page.getByText('Welsh language requirementsCompleted');
         this.internationalElementsHeading = page.getByRole('link', { name: 'International element' });
         this.submitApplicationLink = page.getByRole('link', { name: 'Submit application' })
         this.otherProceedingsLink = page.getByRole('link', { name: "Other Proceedings", });
         this.courtServices = page.getByRole('link', { name: 'Court services'});
         this.otherPeopleInCaseLink = page.getByRole('link', { name: 'Other people in the case' }) ;
         this.returnApplicationLink = page.getByRole('link', { name: 'Return application'});
-        this.ordersAndDirectionsSoughtFinishedStatus = page.locator('p').filter({ hasText: 'Orders and directions sought' }).getByRole('img');
+        this.ordersAndDirectionsSoughtCompletedStatus = page.getByText('Orders and directions soughtCompleted');
         this.childDetailsHeading = page.getByRole("heading", { name: "Child's details", });
         this.applicantDetailsHeading = page.getByRole("heading", { name: "Applicant's details", });
     }
@@ -81,7 +80,7 @@ export class StartApplication extends BasePage {
     }
 
     async groundsForTheApplicationHasBeenUpdated() {
-        await expect(this.groundsForTheApplicationHasBeenUpdatedFinished).toBeVisible();
+        await expect(this.groundsForTheApplicationHasBeenUpdatedCompleted).toBeVisible();
     }
 
     async hearingUrgency() {
@@ -136,7 +135,7 @@ export class StartApplication extends BasePage {
     }
 
     async allocationProposalHasBeenUpdated() {
-        await expect(this.allocationProposalFinished).toBeVisible();
+        await expect(this.allocationProposalCompleted).toBeVisible();
     }
 
     async otherProceedingsNeeded() {
@@ -148,7 +147,7 @@ export class StartApplication extends BasePage {
     }
 
     async welshLanguageReqUpdated() {
-        await expect(this.welshLanguageReqFinished).toBeVisible();
+        await expect(this.welshLanguageReqCompleted).toBeVisible();
     }
 
     async internationalElementReqUpdated() {

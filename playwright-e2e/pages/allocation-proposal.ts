@@ -31,14 +31,17 @@ export class AllocationProposal {
           ),
           this.continue.click()
       ]);
-      await Promise.all([
-         this.page.waitForResponse(response =>
-             response.url().includes('/get') &&
-             response.request().method() === 'GET' &&
-             response.status() === 200
-         ),
-          this.saveAndContinue.click()
-      ]);
+      // TODO: This appears to be timing out suspect related to the wa-supported-jurisdiction endpoint not being
+      //  called anymore). Can we find a replacement?
+      // await Promise.all([
+      //    this.page.waitForResponse(response =>
+      //        response.url().includes('/get') &&
+      //        response.request().method() === 'GET' &&
+      //        response.status() === 200
+      //    ),
+      //     this.saveAndContinue.click()
+      // ]);
+      await this.saveAndContinue.click();
   }
 
 

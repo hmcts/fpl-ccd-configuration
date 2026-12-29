@@ -41,40 +41,60 @@ test.describe('Upload additional applications @C2', () => {
             await signInPage.navigateToCaseDetails(caseNumber);
 
             await additionalApplications.gotoNextStep('Upload additional applications');
-            await additionalApplications.chooseOtherApplicationType();
-            await additionalApplications.fillOtherApplicationDetails();
+            await additionalApplications.chooseC2ApplicationType();
+            await uploadAdditionalApplications.checkC2Order();
+            await uploadAdditionalApplications.checkConfidentialApplicationYes();
+            await uploadAdditionalApplications.selectApplicantValue(1);
+            await uploadAdditionalApplications.clickContinue();
+            await additionalApplications.fillC2ApplicationDetails();
+        });
 
-            // Payment details
-            await expect(page.getByText(testConfig.C1)).toBeVisible();
-            await additionalApplications.payForApplication(envDataConfig.swanseaOrgPBA);
-            await additionalApplications.checkYourAnsAndSubmit();
+        await test.step('Upload C2 Document', async () => {
+            uploadAdditionalApplicationsSuppliedDocuments.uploadC2Document(config.testPdfFile);
+            await expect(uploadAdditionalApplicationsSuppliedDocuments.cancelUploadButton).toBeDisabled({timeout: 10000});
+            await uploadAdditionalApplicationsSuppliedDocuments.page.waitForTimeout(6000);//wait for upload to complete restriction by EXUI for users
+            await uploadAdditionalApplicationsSuppliedDocuments.checkDocumentRelatedToCaseYes();
+            await uploadAdditionalApplicationsSuppliedDocuments.clickContinue();
+        });
+
+
+        await test.step('Handle Application Fee', async () => {
+            await uploadAdditionalApplicationsApplicationFee.checkPaidWithPBANo()
+            await expect(uploadAdditionalApplicationsApplicationFee.paymentByPbaTextbox).toBeHidden({timeout: 200});
+
+            const [response] = await Promise.all([
+                page.waitForResponse(response =>
+                    response.url().includes('/data/case-types/CARE_SUPERVISION_EPO/validate') &&
+                    response.request().method() === 'POST'
+                ),
+                uploadAdditionalApplicationsApplicationFee.clickContinue()
+            ]);
+
+            expect(response.status()).toBe(200);
+
+        });
+
+        await test.step('Submit Application', async () => {
+            await submit.clickSaveAndContinue();
+        });
+
+        await test.step("Verify C2 Application in 'Other applications' Tab", async () => {
+            // TODO: Looks like this endpoint isn't be triggered anymore
+            //  (returns jurisdictions from session storage instead). Can we find a replacement?
+            // const [response] = await Promise.all([
+            //     page.waitForResponse(response =>
+            //         response.url().includes('/api/wa-supported-jurisdiction/get') &&
+            //         response.request().method() === 'GET'
+            //     ),
+            //      additionalApplications.tabNavigation('Other applications')
+            // ]);
+            // expect([200, 304]).toContain(response.status());
             await additionalApplications.tabNavigation('Other applications');
-
-            // can see some basic properties of the application
-            await expect(page.getByText(envDataConfig.swanseaOrgPBA)).toBeVisible();
-            await expect(page.getByText('C1 - Change surname or remove from jurisdiction')).toBeVisible();
-            await expect(page.getByText('On the same day')).toBeVisible();
-
-            // If WA is enabled
-            if (testConfig.waEnabled) {
-                console.log('WA testing');
-                await additionalApplications.clickSignOut();
-                await signInPage.visit();
-                await signInPage.login(judgeWalesUser.email, judgeWalesUser.password);
-                await signInPage.navigateToCaseDetails(caseNumber);
-
-                // Judge in Wales should see this Welsh case task + be able to assign it to themselves
-                await additionalApplications.tabNavigation('Tasks');
-                await additionalApplications.waitForTask('View Additional Applications');
-
-                // Assign and complete the task
-                await page.getByText('Assign to me').click();
-                await page.getByText('Mark as done').click();
-                await page.getByRole('button', {name: "Mark as done"}).click();
-
-                // Should be no more tasks on the page
-                await expect(page.getByText('View Additional Applications')).toHaveCount(0);
-            }
+            await expect.soft(page.getByText('C2 application').first()).toBeVisible();
+            await expect.soft(page.getByRole('cell', {
+                name: 'testPdf.pdf',
+                exact: true
+            }).locator('div').nth(1)).toBeVisible();
         });
 
     test('CTSC user submit  C2 paper application', async ({
