@@ -11,6 +11,7 @@ import uk.gov.hmcts.reform.ccd.client.model.AboutToStartOrSubmitCallbackResponse
 import uk.gov.hmcts.reform.ccd.client.model.CallbackRequest;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.fpl.controllers.CallbackController;
+import uk.gov.hmcts.reform.fpl.enums.CaseRole;
 import uk.gov.hmcts.reform.fpl.model.CaseData;
 import uk.gov.hmcts.reform.fpl.service.CaseAccessService;
 import uk.gov.hmcts.reform.fpl.service.MigrateCaseService;
@@ -30,8 +31,10 @@ public class MigrateCaseController extends CallbackController {
 
     private final Map<String, Consumer<CaseDetails>> migrations = Map.of(
         "DFPL-log", this::runLog,
-        "DFPL-3463", this::run3463,
-        "DFPL-3456", this::run3456
+        "DFPL-3466", this::run3466,
+        "DFPL-3465-remove", this::run3465Remove,
+        "DFPL-3465-restore", this::run3465Restore,
+        "DFPL-3446", this::run3446
     );
 
     @PostMapping("/about-to-submit")
@@ -58,25 +61,59 @@ public class MigrateCaseController extends CallbackController {
         log.info("Logging migration on case {}", caseDetails.getId());
     }
 
-    private void run3463(CaseDetails caseDetails) {
-        final String migrationId = "DFPL-3463";
-        final long expectedCaseId = 1791891026173776L;
+    private void run3466(CaseDetails caseDetails) {
+        final String migrationId = "DFPL-3466";
+        final long expectedCaseId = 1787303396089729L;
 
         migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
 
         final CaseData caseData = getCaseData(caseDetails);
         caseDetails.getData().putAll(migrateCaseService.updateOutsourcingPolicy(caseData,
-            "CPYYWBZ", "EPSMANAGING"));
+            "SH2O80U", CaseRole.EPSMANAGING.formattedName()));
     }
 
-    private void run3456(CaseDetails caseDetails) {
-        final String migrationId = "DFPL-3456";
-        final long expectedCaseId = 1791667276737134L;
+    private void run3465Remove(CaseDetails caseDetails) {
+        final String migrationId = "DFPL-3465-remove";
+        final long expectedCaseId = 1787836802184113L;
 
         migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
 
-        caseDetails.getData().put("qmCaseQueriesCollectionSolicitorA", null);
+        final CaseData caseData = getCaseData(caseDetails);
+
+        caseDetails.getData().putAll(migrateCaseService.resetRespondentPolicy(
+            caseData,
+            "HCKAR6U",
+            CaseRole.SOLICITORA.formattedName(),
+            0
+        ));
     }
 
-}
 
+    private void run3465Restore(CaseDetails caseDetails) {
+        final String migrationId = "DFPL-3465-restore";
+        final long expectedCaseId = 1787836802184113L;
+
+        migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
+
+        final CaseData caseData = getCaseData(caseDetails);
+
+        caseDetails.getData().putAll(migrateCaseService.restoreRespondentPolicy(
+            caseData,
+            "HCKAR6U",
+            CaseRole.SOLICITORA.formattedName(),
+            0
+        ));
+    }
+
+    private void run3446(CaseDetails caseDetails) {
+        final String migrationId = "DFPL-3446";
+        final long expectedCaseId = 1786344359333937L;
+
+        migrateCaseService.doCaseIdCheck(caseDetails.getId(), expectedCaseId, migrationId);
+
+        final CaseData caseData = getCaseData(caseDetails);
+
+        caseDetails.getData().putAll(migrateCaseService.updateRespondentPolicy(caseData,
+            "R3RPZ2J", CaseRole.LASOLICITOR.formattedName(), 0));
+    }
+}
