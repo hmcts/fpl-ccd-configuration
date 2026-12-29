@@ -108,7 +108,7 @@ public class ReviewAdditionalApplicationController extends CallbackController {
         List<String> errors = new ArrayList<>();
 
         switch (caseData.getApproveAdditionalAppRouter()) {
-            case APPROVE_APPLICATION_AND_ORDER, APPROVE_APPLICATION_CHANGE_ORDER:
+            case APPROVE_APPLICATION_AND_ORDER:
                 caseDetails.getData().put("reviewOrderUrgency", YES);
                 caseDetails.getData().put("addCoverSheet", YES);
 
@@ -122,6 +122,10 @@ public class ReviewAdditionalApplicationController extends CallbackController {
                     caseDetails.getData().put("judgeType", LEGAL_ADVISOR);
                 }
 
+                break;
+            case APPROVE_APPLICATION_CHANGE_ORDER:
+                caseDetails.getData().put("reviewOrderUrgency", YES);
+                caseDetails.getData().put("addCoverSheet", NO);
                 break;
             case APPLICANT_CHANGE_ORDER:
                 caseDetails.getData().put("reviewOrderUrgency", NO);
@@ -331,11 +335,6 @@ public class ReviewAdditionalApplicationController extends CallbackController {
         Element<DraftOrder> draftOrder =
             bundle.getDraftOrdersBundle().getFirst();
 
-        DocumentReference amendedDraftOrderDocument =
-            isEmpty(eventData.getAmendedDraftOrder())
-                ? null
-                : eventData.getAmendedDraftOrder();
-
         DocumentReference previewOrder = hearingOrderGenerator.addCoverSheet(
             caseData.toBuilder()
                 .reviewDraftOrdersData(
@@ -344,9 +343,7 @@ public class ReviewAdditionalApplicationController extends CallbackController {
                         .build()
                 )
                 .build(),
-            isEmpty(eventData.getAmendedDraftOrder())
-                ? draftOrder.getValue().getDocument()
-                : amendedDraftOrderDocument
+            draftOrder.getValue().getDocument()
         );
 
         caseDetails.getData().put("previewApprovedOrder1", previewOrder);

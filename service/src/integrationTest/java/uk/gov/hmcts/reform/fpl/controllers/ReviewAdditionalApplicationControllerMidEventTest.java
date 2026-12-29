@@ -134,10 +134,9 @@ public class ReviewAdditionalApplicationControllerMidEventTest extends AbstractC
     }
 
     @Test
-    void shouldGeneratePreviewForApproveApplicationAndChangeOrderRoute() {
+    void shouldNotGeneratePreviewForApproveApplicationAndChangeOrderRoute() {
         DocumentReference draftOrderDocument = document("draft-order.docx");
         DocumentReference amendedDraftOrderDocument = document("amended-draft-order.docx");
-        DocumentReference amendedPreviewOrderDocument = document("amended-draft-order-with-coversheet.pdf");
 
         CaseData caseData = CaseData.builder()
             .approveAdditionalAppRouter(APPROVE_APPLICATION_CHANGE_ORDER)
@@ -153,22 +152,13 @@ public class ReviewAdditionalApplicationControllerMidEventTest extends AbstractC
             .reviewDraftOrdersData(ReviewDraftOrdersData.builder().build())
             .build();
 
-        when(approveDraftOrdersService.getJudgeTitleAndNameOfCurrentUser(any()))
-            .thenReturn("District Judge Example");
-        when(hearingOrderGenerator.addCoverSheet(any(), eq(amendedDraftOrderDocument)))
-            .thenReturn(amendedPreviewOrderDocument);
-
         AboutToStartOrSubmitCallbackResponse response = postMidEvent(caseData, "edit-hearing");
         CaseData resultCaseData = extractCaseData(response);
         ConfirmApplicationReviewedEventData resultEventData = resultCaseData.getConfirmApplicationReviewedEventData();
 
         assertThat(resultEventData.getReviewOrderUrgency()).isEqualTo(YesNo.YES);
-        assertThat(resultEventData.getAddCoverSheet()).isEqualTo(YesNo.YES);
-        assertThat(response.getData().get("previewApprovedOrder1")).isEqualTo(Map.of(
-            "document_url", amendedPreviewOrderDocument.getUrl(),
-            "document_filename", amendedPreviewOrderDocument.getFilename(),
-            "document_binary_url", amendedPreviewOrderDocument.getBinaryUrl()
-        ));
+        assertThat(resultEventData.getAddCoverSheet()).isEqualTo(YesNo.NO);
+        assertThat(response.getData().get("previewApprovedOrder1")).isNull();
     }
 
     @Test
