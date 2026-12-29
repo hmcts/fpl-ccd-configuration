@@ -43,7 +43,8 @@ test.describe('Gatekeeping Listing', () => {
         await expect.soft(gateKeepingListing.page.getByText('Recorder')).toBeVisible();
         await expect.soft(gateKeepingListing.page.getByText('Fry JP',{ exact: true })).toBeVisible();
         await gateKeepingListing.tabNavigation('Hearings');
-        await expect.soft(gateKeepingListing.page.getByText('Recorder Fry JP',{exact:true})).toHaveCount(2);
+        await expect.soft(gateKeepingListing.page.getByRole('row', { name: 'Hearing judge or magistrate' }).getByRole('cell')).toContainText('Mr Arthur Fry JP');
+        await expect.soft(gateKeepingListing.page.getByRole('row', { name: 'Allocated judge or magistrate' }).getByRole('cell')).toContainText('Mr Arthur Fry JP');
         //Check CFV
       await caseFileView.goToCFVTab();
       await caseFileView.openFolder('Orders');
