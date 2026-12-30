@@ -66,14 +66,17 @@ test.setTimeout(7 * 60 * 1000);
                 ),
                 groundsForTheApplication.continueButton.click()
             ]);
-            await Promise.all([
-                page.waitForResponse(response =>
-                    response.url().includes('/api/wa-supported-jurisdiction/get') &&
-                    response.request().method() === 'GET' &&
-                    response.status() === 200
-                ),
-                groundsForTheApplication.saveAndContinueButton.click()
-            ]);
+            // TODO: Looks like this endpoint isn't be triggered anymore
+            //  (returns jurisdictions from session storage instead). Can we find a replacement?
+            // await Promise.all([
+            //     page.waitForResponse(response =>
+            //         response.url().includes('/api/wa-supported-jurisdiction/get') &&
+            //         response.request().method() === 'GET' &&
+            //         response.status() === 200
+            //     ),
+            //     groundsForTheApplication.saveAndContinueButton.click()
+            // ]);
+            await groundsForTheApplication.saveAndContinueButton.click();
         });
 
         await test.step('Upload documents', async() => {
@@ -169,7 +172,7 @@ test.setTimeout(7 * 60 * 1000);
 
         await test.step('Order and Direction Sorted', async () => {
             await ordersAndDirectionSought.SoliciotrC110AAppOrderAndDirectionNeeded();
-            await expect(startApplication.ordersAndDirectionsSoughtFinishedStatus).toBeVisible();
+            await expect(startApplication.ordersAndDirectionsSoughtCompletedStatus).toBeVisible();
         });
             await test.step('Hearing Urgency', async () => {
                 await startApplication.hearingUrgency();
