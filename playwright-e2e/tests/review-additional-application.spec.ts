@@ -1,5 +1,6 @@
 import {expect, test} from "../fixtures/fixtures";
 import {
+    CTSCTeamLeadUser,
     CTSCUser, judgeWalesUser, newSwanseaLocalAuthorityUserOne, privateSolicitorOrgUser
 } from "../settings/user-credentials";
 import {createCase, updateCase} from "../utils/api-helper";
@@ -18,7 +19,7 @@ test.describe('Review Additional Application @C2', () => {
 
     test.beforeEach(async ({}, testInfo) => {
         test.setTimeout(testInfo.project.timeout);
-        caseNumber = await createCase('Court service', privateSolicitorOrgUser);
+        caseNumber = await createCase('e2e Test', privateSolicitorOrgUser);
         expect(caseNumber).toBeDefined();
         expect(await updateCase("caseName", caseNumber, caseWithC2App)).toBeTruthy();
     });
@@ -44,8 +45,7 @@ test.describe('Review Additional Application @C2', () => {
             await reviewAdditionalApplication.makeDecision('Approve the application and the order');
             await reviewAdditionalApplication.clickContinue();
             await reviewAdditionalApplication.openOrderPreview('C2-draft order-01.docx');
-            expect(await reviewAdditionalApplication.previewOrderPage.getByText('Order made by District Judge (MC) Taylor in private')).toBeVisible();
-            expect(await reviewAdditionalApplication.previewOrderPage.getByText('Order made by District Judge (MC) Taylor in private')).toBeVisible();
+            expect(await reviewAdditionalApplication.previewOrderPage.getByText('Order made by District Judge (MC) Craig Taylor  in private')).toBeVisible();
             await reviewAdditionalApplication.clickContinue();
             await expect(reviewAdditionalApplication.page.locator('#reviewOrderUrgencyLabel')).toContainText('EPOs, ICOs, recovery orders or port alertsinterpreter booking for hearings within 3 working daysproduction order for hearings within 10 working daysorder against government departments (such as DWP, HMRC, Home Office)any action that needs to be taken within 24 hours');
             await reviewAdditionalApplication.setOrderUrgent(true);
@@ -63,12 +63,14 @@ test.describe('Review Additional Application @C2', () => {
             await reviewAdditionalApplication.tabNavigation('Orders');
             expect(await reviewAdditionalApplication.getRowData('Order document', reviewAdditionalApplication.page)).toContain('C2-draft order-01.pdf');
             await reviewAdditionalApplication.tabNavigation('Case File View');
+            await expect(reviewAdditionalApplication.page.getByLabel('Orders folder, 2 documents')).toBeVisible();
             await caseFileView.clickFolder('Orders');
             await expect(reviewAdditionalApplication.page.getByRole('button', {name: 'C2-draft order-01.pdf'})).toBeVisible();
+            await expect(reviewAdditionalApplication.page.getByLabel('Draft Orders folder, 0 documents')).toBeVisible();
         });
 
         if (testConfig.waEnabled) {
-            await test.step.skip('Assert the WA task', async () => {
+            await test.step('Assert the WA task', async () => {
                 await signInPage.logout();
                 await signInPage.login(CTSCUser.email, CTSCUser.password);
                 await signInPage.navigateToCaseDetails(caseNumber);
@@ -125,6 +127,7 @@ test.describe('Review Additional Application @C2', () => {
             expect(await reviewAdditionalApplication.getRowData('Order document', reviewAdditionalApplication.page)).toContain('amended_Draft order1.pdf');
             await reviewAdditionalApplication.tabNavigation('Case File View');
             await caseFileView.clickFolder('Orders');
+           await expect(reviewAdditionalApplication.page.getByLabel('Orders folder, 2 documents')).toBeVisible();
             await caseFileView.clickFolder('Draft Orders');
             await caseFileView.clickFolder('Confidential');
             await expect(reviewAdditionalApplication.page.getByRole('button', {
@@ -142,7 +145,7 @@ test.describe('Review Additional Application @C2', () => {
         if (testConfig.waEnabled) {
             await test.step.skip('Assert the WA task', async () => {
                 await signInPage.logout();
-                await signInPage.login(CTSCUser.email, CTSCUser.password);
+                await signInPage.login(CTSCTeamLeadUser.email, CTSCTeamLeadUser.password);
                 await signInPage.navigateToCaseDetails(caseNumber);
                 await reviewAdditionalApplication.tabNavigation('Tasks');
                 await reviewAdditionalApplication.waitForTask('Review Order');

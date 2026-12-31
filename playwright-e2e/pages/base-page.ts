@@ -192,7 +192,6 @@ export class BasePage {
     }
     async getRowData( rowHeading: string,page:Page):Promise<string> {
 let count = await page.getByRole('row', { name: rowHeading }).count();
-console.log(count);
       if(count !=1){
           throw new Error('Row not found or multiple rows found with the same heading: ' + rowHeading);
       }
