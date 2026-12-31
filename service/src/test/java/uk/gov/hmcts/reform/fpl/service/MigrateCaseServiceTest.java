@@ -472,13 +472,132 @@ class MigrateCaseServiceTest {
                 .build();
 
             Map<String, OrganisationPolicy> fields = underTest.updateRespondentPolicy(caseData, newOrgId,
-                null, policyIndex);
-            OrganisationPolicy updatedOrgPolicy = fields.get("respondentPolicy" + Integer.toString(policyIndex));
+                CaseRole.LASOLICITOR.formattedName(), policyIndex);
+            OrganisationPolicy updatedOrgPolicy = fields.get("respondentPolicy" + policyIndex);
             assertThat(updatedOrgPolicy).isEqualTo(OrganisationPolicy.builder()
                 .organisation(newOrganisation)
-                .orgPolicyCaseAssignedRole(caseRole)
+                .orgPolicyCaseAssignedRole(CaseRole.LASOLICITOR.formattedName())
                 .build());
         }
+
+        @Test
+        void shouldResetRespondentPolicy() {
+            OrganisationPolicy existingPolicy = OrganisationPolicy.builder()
+                .organisation(previousOrganisation)
+                .orgPolicyCaseAssignedRole(caseRole)
+                .orgPolicyReference("test-reference")
+                .build();
+
+            CaseData caseData = CaseData.builder()
+                .respondentPolicyData(RespondentPolicyData.builder()
+                    .respondentPolicy0(existingPolicy)
+                    .build())
+                .build();
+
+            Map<String, OrganisationPolicy> result =
+                underTest.resetRespondentPolicy(
+                    caseData,
+                    previousOrganisation.getOrganisationID(),
+                    caseRole,
+                    policyIndex
+                );
+
+            assertThat(result).containsExactlyEntriesOf(Map.of(
+                "respondentPolicy0",
+                OrganisationPolicy.builder()
+                    .organisation(Organisation.builder().build())
+                    .orgPolicyCaseAssignedRole(caseRole)
+                    .orgPolicyReference("test-reference")
+                    .build()
+            ));
+        }
+
+        @Test
+        void shouldRestoreRespondentPolicy() {
+
+            CaseData caseData = CaseData.builder()
+                .respondentPolicyData(RespondentPolicyData.builder()
+                    .respondentPolicy0(OrganisationPolicy.builder()
+                        .organisation(Organisation.builder().build())
+                        .orgPolicyCaseAssignedRole(caseRole)
+                        .orgPolicyReference("test-reference")
+                        .build())
+                    .build())
+                .build();
+
+            Map<String, OrganisationPolicy> result =
+                underTest.restoreRespondentPolicy(
+                    caseData, newOrgId, caseRole, policyIndex);
+
+            assertThat(result).containsExactlyEntriesOf(Map.of(
+                "respondentPolicy0",
+                OrganisationPolicy.builder()
+                    .organisation(Organisation.builder()
+                        .organisationID(newOrgId)
+                        .build())
+                    .orgPolicyCaseAssignedRole(caseRole)
+                    .orgPolicyReference("test-reference")
+                    .build()
+            ));
+        }
+
+        @Test
+        void shouldRejectResetWhenOrganisationDoesNotMatch() {
+            CaseData caseData = CaseData.builder()
+                .respondentPolicyData(RespondentPolicyData.builder()
+                    .respondentPolicy0(OrganisationPolicy.builder()
+                        .organisation(previousOrganisation)
+                        .orgPolicyCaseAssignedRole(caseRole)
+                        .build())
+                    .build())
+                .build();
+
+            assertThatThrownBy(() -> underTest.resetRespondentPolicy(
+                caseData, "INCORRECT-ORG-ID", caseRole, policyIndex))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(
+                    "Respondent policy does not match expected organisation and case role");
+        }
+
+        @Test
+        void shouldRejectResetWhenCaseRoleDoesNotMatch() {
+            CaseData caseData = CaseData.builder()
+                .respondentPolicyData(RespondentPolicyData.builder()
+                    .respondentPolicy0(OrganisationPolicy.builder()
+                        .organisation(previousOrganisation)
+                        .orgPolicyCaseAssignedRole(caseRole)
+                        .build())
+                    .build())
+                .build();
+
+            assertThatThrownBy(() -> underTest.resetRespondentPolicy(
+                caseData,
+                previousOrganisation.getOrganisationID(),
+                "[INCORRECT-ROLE]",
+                policyIndex))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(
+                    "Respondent policy does not match expected organisation and case role");
+        }
+
+        @Test
+        void shouldRejectRestoreWhenOrganisationHasNotBeenCleared() {
+            CaseData caseData = CaseData.builder()
+                .respondentPolicyData(RespondentPolicyData.builder()
+                    .respondentPolicy0(OrganisationPolicy.builder()
+                        .organisation(previousOrganisation)
+                        .orgPolicyCaseAssignedRole(caseRole)
+                        .build())
+                    .build())
+                .build();
+
+            assertThatThrownBy(() -> underTest.restoreRespondentPolicy(
+                caseData, newOrgId, caseRole, policyIndex))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(
+                    "Respondent policy organisation has not been cleared");
+        }
+
 
         @Test
         void updateRespondents() {

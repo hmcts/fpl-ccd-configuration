@@ -1126,12 +1126,64 @@ public class MigrateCaseService {
         String orgName = getOrgName(orgId);
         Organisation newOrganisation = createNewOrganisation(orgId, orgName);
         OrganisationPolicy policyData = caseData.getRespondentPolicyData().getAllPolicies()[policyIndex];
-        caseRole = policyData != null ? policyData.getOrgPolicyCaseAssignedRole() : caseRole;
 
-        return Map.of("respondentPolicy" + Integer.toString(policyIndex), OrganisationPolicy.builder()
+        return Map.of("respondentPolicy" + policyIndex, policyData.toBuilder()
             .organisation(newOrganisation)
             .orgPolicyCaseAssignedRole(caseRole)
             .build());
+    }
+
+
+    public Map<String, OrganisationPolicy> resetRespondentPolicy(
+        CaseData caseData, String orgId, String caseRole, int policyIndex) {
+
+        OrganisationPolicy existingPolicy =
+            caseData.getRespondentPolicyData().getAllPolicies()[policyIndex];
+
+        if (existingPolicy == null
+            || existingPolicy.getOrganisation() == null
+            || !orgId.equals(existingPolicy.getOrganisation().getOrganisationID())
+            || !caseRole.equals(existingPolicy.getOrgPolicyCaseAssignedRole())) {
+            throw new IllegalArgumentException(
+                "Respondent policy does not match expected organisation and case role");
+        }
+
+        return Map.of(
+            "respondentPolicy" + policyIndex,
+            existingPolicy.toBuilder()
+                .organisation(Organisation.builder().build())
+                .build()
+        );
+    }
+
+
+    public Map<String, OrganisationPolicy> restoreRespondentPolicy(
+        CaseData caseData, String orgId, String caseRole, int policyIndex) {
+
+        OrganisationPolicy existingPolicy =
+            caseData.getRespondentPolicyData().getAllPolicies()[policyIndex];
+
+        if (existingPolicy == null
+            || !caseRole.equals(existingPolicy.getOrgPolicyCaseAssignedRole())) {
+            throw new IllegalArgumentException(
+                "Respondent policy does not match expected case role");
+        }
+
+        if (existingPolicy.getOrganisation() != null
+            && existingPolicy.getOrganisation().getOrganisationID() != null
+            && !existingPolicy.getOrganisation().getOrganisationID().isBlank()) {
+            throw new IllegalArgumentException(
+                "Respondent policy organisation has not been cleared");
+        }
+
+        return Map.of(
+            "respondentPolicy" + policyIndex,
+            existingPolicy.toBuilder()
+                .organisation(Organisation.builder()
+                    .organisationID(orgId)
+                    .build())
+                .build()
+        );
     }
 
     public Map<String, List<Element<Respondent>>> updateRespondents(CaseData caseData, String orgName,
