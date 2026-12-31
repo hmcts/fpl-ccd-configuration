@@ -15,7 +15,7 @@ import config from "../settings/test-docs/config";
 import {urlConfig} from "../settings/urls";
 import {assertComplexValue} from "../utils/util-helper";
 
-test.describe('Upload additional applications', () => {
+test.describe('Upload additional applications @C2', () => {
   const dateTime = new Date().toISOString();
   let caseNumber: string;
   let caseName: string;
