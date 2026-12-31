@@ -73,7 +73,7 @@ test.describe('Query management', () => {
                 await expect(page.getByRole('cell', {name: `${queryManagement.getCurrentDate()}`})).toBeVisible();
 
                 await queryManagement.tabNavigation('Case File View');
-                await caseFileView.clickFolder('Uncategorised documents');
+                await caseFileView.openFolder('Uncategorised documents');
                 await expect(caseFileView.page.getByText('testWordDoc.docx')).toBeVisible();
             });
             await test.step('Assert Query details are not visible under query tab to respondent solicitor', async () => {

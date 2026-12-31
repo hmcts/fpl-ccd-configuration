@@ -64,7 +64,7 @@ test.describe('Review Additional Application @C2', () => {
             expect(await reviewAdditionalApplication.getRowData('Order document', reviewAdditionalApplication.page)).toContain('C2-draft order-01.pdf');
             await reviewAdditionalApplication.tabNavigation('Case File View');
             await expect(reviewAdditionalApplication.page.getByLabel('Orders folder, 2 documents')).toBeVisible();
-            await caseFileView.clickFolder('Orders');
+            await caseFileView.openFolder('Orders');
             await expect(reviewAdditionalApplication.page.getByRole('button', {name: 'C2-draft order-01.pdf'})).toBeVisible();
             await expect(reviewAdditionalApplication.page.getByLabel('Draft Orders folder, 0 documents')).toBeVisible();
         });
@@ -126,16 +126,16 @@ test.describe('Review Additional Application @C2', () => {
             await reviewAdditionalApplication.tabNavigation('Orders');
             expect(await reviewAdditionalApplication.getRowData('Order document', reviewAdditionalApplication.page)).toContain('amended_Draft order1.pdf');
             await reviewAdditionalApplication.tabNavigation('Case File View');
-            await caseFileView.clickFolder('Orders');
+            await caseFileView.openFolder('Orders');
            await expect(reviewAdditionalApplication.page.getByLabel('Orders folder, 2 documents')).toBeVisible();
-            await caseFileView.clickFolder('Draft Orders');
-            await caseFileView.clickFolder('Confidential');
+            await caseFileView.openFolder('Draft Orders');
+            await caseFileView.openFolder('Confidential');
             await expect(reviewAdditionalApplication.page.getByRole('button', {
                 name: 'Draft order1.pdf',
                 exact: true
             })).toBeHidden();
-            await caseFileView.clickFolder('Draft Orders');
-            await caseFileView.clickFolder('Confidential');
+            await caseFileView.openFolder('Draft Orders');
+            await caseFileView.openFolder('Confidential');
             await expect(reviewAdditionalApplication.page.getByRole('button', {
                 name: 'amended_Draft order1.pdf',
                 exact: true
@@ -196,11 +196,11 @@ test.describe('Review Additional Application @C2', () => {
             expect(await reviewAdditionalApplication.getRowData('Status', reviewAdditionalApplication.page)).toContain('Returned');
             // CFV assertion
             await reviewAdditionalApplication.tabNavigation('Case File View');
-            await caseFileView.clickFolder('Orders');
-            await caseFileView.clickFolder('Draft Orders');
+            await caseFileView.openFolder('Orders');
+            await caseFileView.openFolder('Draft Orders');
             await expect(reviewAdditionalApplication.page.getByRole('button', {name: 'C2-draft order-01.docx'})).toBeHidden();
-            await caseFileView.clickFolder('Draft Orders');
-            await caseFileView.clickFolder('Returned / Refused Order');
+            await caseFileView.openFolder('Draft Orders');
+            await caseFileView.openFolder('Returned / Refused Order');
             await expect(reviewAdditionalApplication.page.getByRole('button', {name: 'C2-draft order-01.docx'})).toBeVisible();
 
         });
@@ -252,11 +252,11 @@ test.describe('Review Additional Application @C2', () => {
             expect(await reviewAdditionalApplication.getRowData('Type of order', reviewAdditionalApplication.page)).toContain('Blank order (C21)');
             // CFV assertion
             await reviewAdditionalApplication.tabNavigation('Case File View');
-            await caseFileView.clickFolder('Orders');
-            await caseFileView.clickFolder('Refusal Order');
+            await caseFileView.openFolder('Orders');
+            await caseFileView.openFolder('Refusal Order');
             await expect(reviewAdditionalApplication.page.getByRole('button', {name: ' Refusal order for application date'})).toBeVisible();
-            await caseFileView.clickFolder('Refusal Order');
-            await caseFileView.clickFolder('Returned / Refused Order');
+            await caseFileView.openFolder('Refusal Order');
+            await caseFileView.openFolder('Returned / Refused Order');
             await expect(reviewAdditionalApplication.page.getByRole('button', {name: 'C2-draft order-01.docx'})).toBeVisible();
 
         });
@@ -315,7 +315,7 @@ test.describe('Review Additional Application @C2', () => {
             expect(await reviewAdditionalApplication.getRowData('Order title', reviewAdditionalApplication.page)).toContain('List at next hearing order for');
 // CFV assertion
             await reviewAdditionalApplication.tabNavigation('Case File View');
-            await caseFileView.clickFolder('Orders');
+            await caseFileView.openFolder('Orders');
             await expect(reviewAdditionalApplication.page.getByRole('button', {name: ' List at next hearing order for '})).toBeVisible();
 
 
